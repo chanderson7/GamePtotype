@@ -45,8 +45,10 @@ func _run() -> void:
 	check(ios.contains('platform="iOS"') and ios.contains("application/targeted_device_family=0"), "the iOS build is for iPhone only")
 	check(ios.contains("<key>ITSAppUsesNonExemptEncryption</key><false/>"), "and answers the App Store's encryption question itself")
 	check(ios.contains('application/short_version=""'), "and takes its version from the project, the one Settings shows")
-	check(presets.count('exclude_filter="docs/*,tests/*,tools/*"') == presets.count("exclude_filter="),
-		"no build carries the docs, tests or tools")
+	check(ios.contains("application/export_project_only=true"),
+		"Godot writes the Xcode project, and tools/testflight.sh builds, signs and uploads it")
+	check(presets.count('exclude_filter="docs/*,tests/*,tools/*,scratchpad/*,build/*"') == presets.count("exclude_filter="),
+		"no build carries the docs, tests or tools, or a scratch or build folder left in the project")
 	check(presets.count('include_filter="assets/fonts/OFL.txt"') == presets.count("include_filter="),
 		"and every build carries the fonts' licence, which Credits shows")
 	var corner := img.get_pixel(4, 4)

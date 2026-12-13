@@ -150,22 +150,29 @@ This slice is the start of a campaign: pick a people, ride the map of the Three 
 
 ## Put it on your iPhone
 
-You need a Mac with Xcode and an Apple ID (a free one works for your own phone; TestFlight and the App Store need the Apple Developer Program).
+**TestFlight, in one command.** On a Mac with Xcode 26 or later and Godot 4.7, signed in to Xcode as the Anderson Sites LLC team:
+
+```
+tools/testflight.sh
+```
+
+It checks the Mac (macOS, Xcode, the iOS SDK, Godot and its export templates, the Team ID and bundle ID), exports the Xcode project from Godot, builds and signs it with Xcode, and uploads it to App Store Connect, with a new build number every run (the date and the minute). `--check` only checks, `--no-upload` leaves a signed `.ipa` in `build/ios-ipa/`, `--get-templates` downloads Godot's export templates, `--version 0.2.0` sets the version players see. Or double-click `tools/Build and Upload Vaskaria.command`, which fetches the project into `~/Vaskaria` first. The one-time setup, and what to do when a step fails, are in [`docs/testflight-setup.md`](docs/testflight-setup.md).
+
+**By hand, onto your own phone** (a free Apple ID is enough for that):
 
 1. In Godot: **Editor → Manage Export Templates → Download and Install**.
-2. **Project → Export → iOS** (the preset is already there). Fill in **App Store Team ID** (your team ID from Xcode or developer.apple.com; it is left empty in the repository) and, if it isn't yours, change the **Bundle Identifier** (for example `com.yourname.bannerfall`).
-3. **Export Project** to a folder. Godot writes an Xcode project.
-4. Open the `.xcodeproj` in Xcode, plug in your iPhone, pick it as the run destination, and press **Run**.
+2. **Project → Export → iOS** (the preset is already there, with the Anderson Sites team ID `HR8DRGNMZW` and the bundle ID `com.anderson-sites.bannerfall`; use your own team and a bundle ID of your own if the app isn't yours). **Export Project** to a folder: Godot writes an Xcode project (into `build/ios/` by default).
+3. Open the `.xcodeproj` in Xcode, plug in your iPhone, pick it as the run destination, and press **Run**.
 
 The project uses the Compatibility renderer, which also runs in the iOS Simulator. Godot's guide: [Exporting for iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html).
 
 What the iOS preset already sets for the App Store:
 
 - **iPhone only** (`targeted_device_family=0`), iOS 15 and up. An iPad still runs it, in its iPhone window.
-- **The version** comes from `application/config/version` in `project.godot` (the preset's own short version is left empty), and Settings shows it at the bottom, for bug reports. Raise the preset's **Version** (the build number) for every upload to TestFlight.
+- **The version** comes from `application/config/version` in `project.godot` (the preset's own short version is left empty), and Settings shows it at the bottom, for bug reports. `tools/testflight.sh` gives every upload a new build number by itself; exporting by hand, raise the preset's **Version** (the build number) for every upload.
 - **Encryption:** `ITSAppUsesNonExemptEncryption` is false in the Info.plist, so an upload doesn't stop to ask.
 - **Privacy:** the privacy manifest declares no data collected and no tracking (the game has no networking); App Store Connect still wants a privacy-policy page, which can say exactly that.
-- **What ships:** no preset exports `docs/`, `tests/` or `tools/`.
+- **What ships:** no preset exports `docs/`, `tests/` or `tools/`, nor a `scratchpad/` or `build/` folder left in the project (the game's data is about 36 MB).
 - **Developer options** (the performance readout and the test battle in Settings) and `-- --autoplay` exist in debug builds only, never in a release export.
 - **Licences:** Settings › Credits & licences shows Godot's notice, every engine part's licence and the fonts' (`assets/fonts/OFL.txt`, which every preset ships).
 - **A battle survives the phone closing the game:** a campaign battle is kept in the save as it begins, its orders whenever the game goes to the background; after a relaunch Continue goes back into it, fought back to where it was, paused (`BattleSim.command` and `replay`; `tests/battle_resume_tests.gd`).
