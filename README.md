@@ -156,7 +156,7 @@ This slice is the start of a campaign: pick a people, ride the map of the Three 
 tools/testflight.sh
 ```
 
-It checks the Mac (macOS, Xcode, the iOS SDK, Godot and its export templates, the Team ID and bundle ID), exports the Xcode project from Godot, builds and signs it with Xcode, and uploads it to App Store Connect, with a new build number every run (the date and the minute). `--check` only checks, `--no-upload` leaves a signed `.ipa` in `build/ios-ipa/`, `--get-templates` downloads Godot's export templates, `--version 0.2.0` sets the version players see. Or double-click `tools/Build and Upload Vaskaria.command`, which fetches the project into `~/Vaskaria` first. The one-time setup, and what to do when a step fails, are in [`docs/testflight-setup.md`](docs/testflight-setup.md).
+It checks the Mac (macOS, Xcode, the iOS SDK, Godot and its export templates, the Team ID and bundle ID), exports the Xcode project from Godot, builds and signs it with Xcode, and uploads it to App Store Connect, with a new build number every run (the date and the minute). `--check` only checks, `--no-upload` leaves a signed `.ipa` in `build/ios-ipa/`, `--get-templates` downloads Godot's export templates, `--version 1.0.1` sets the version players see. Or double-click `tools/Build and Upload Vaskaria.command`, which fetches the project into `~/Vaskaria` first. The one-time setup, and what to do when a step fails, are in [`docs/testflight-setup.md`](docs/testflight-setup.md).
 
 **By hand, onto your own phone** (a free Apple ID is enough for that):
 

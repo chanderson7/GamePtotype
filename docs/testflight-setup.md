@@ -74,10 +74,10 @@ The first run makes `~/.vaskaria/testflight.env`, your own settings outside the 
 tools/testflight.sh
 ```
 
-It prints three stages and ends with "Uploaded: Vaskaria 0.1.0 (261213.1542)". The first run takes longest (Godot imports the project, Xcode makes your certificates). If macOS asks for your login password so `codesign` can use a new key, enter it and choose **Always Allow**.
+It prints three stages and ends with "Uploaded: Vaskaria 1.0 (261216.1542)". The first run takes longest (Godot imports the project, Xcode makes your certificates). If macOS asks for your login password so `codesign` can use a new key, enter it and choose **Always Allow**.
 
 - Each run gets a new build number from the date and time, so Apple never sees the same one twice.
-- To change the version players see: `tools/testflight.sh --version 0.2.0`. It writes the version into `project.godot` (so the game's Settings shows it too); commit that change.
+- To change the version players see: `tools/testflight.sh --version 1.0.1`. It writes the version into `project.godot` (so the game's Settings shows it too); commit that change.
 - To make a signed `.ipa` without uploading: `tools/testflight.sh --no-upload` (it lands in `build/ios-ipa/`).
 - Logs of every stage are in `build/logs/`.
 

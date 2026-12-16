@@ -207,10 +207,10 @@ account is set up):
   minimum iOS, or require an A12, to match what holds up. Also time a battle coming back
   after a relaunch there (a long 12-a-side battle takes several seconds to fight back).
 - A TestFlight build for playtesters (raise the preset's build number each upload).
-- App Store Connect: host the privacy policy, fill the placeholders in
-  `store/app-store-listing.md`, upload the screenshots and preview. The app icon is still
-  the placeholder from `icon.svg`. The version is 0.1.0: raise `application/config/version`
-  for the first release.
+- App Store Connect: `store/app-store-listing.md` is the whole submission, page by page. Still
+  to do: host `store/privacy-policy.html` and `store/support.html` (fill `SUPPORT_EMAIL`),
+  upload a build, the screenshots and the preview. The app icon is still the simple flag from
+  `icon.svg`. The version is 1.0, matching App Store Connect.
 - How it's sold: nothing in `docs/paid-features-plan.md` is built; selling upfront needs no
   code, in-app purchases need a StoreKit plugin.
 

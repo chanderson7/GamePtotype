@@ -320,7 +320,7 @@ VERSION="${APP_VERSION:-$PROJECT_VERSION}"
 if echo "$VERSION" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$'; then
 	ok "Version $VERSION"
 else
-	bad "Version '$VERSION' should be numbers and full stops, like 0.1.0."
+	bad "Version '$VERSION' should be numbers and full stops, like 1.0.1."
 fi
 
 if [ "$PROBLEMS" -gt 0 ]; then

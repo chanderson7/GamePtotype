@@ -4,7 +4,8 @@ What the App Store needs from the game, kept with it. Godot ignores this folder 
 
 | Path | What it is |
 | --- | --- |
-| `app-store-listing.md` | The listing to paste into App Store Connect: name, subtitle, keywords, description, privacy and age-rating answers, notes for App Review. |
+| `app-store-listing.md` | The whole App Store Connect submission, page by page: name, subtitle, description, keywords, pricing, privacy, compliance, accessibility and age-rating answers, notes for App Review. |
+| `support.html` | The support page App Store Connect asks for: contact, saves, settings. Fill `SUPPORT_EMAIL` and host it beside the privacy policy. |
 | `privacy-policy.html` | The privacy policy (the game collects nothing). Fill `SUPPORT_EMAIL`, then host it anywhere public and give App Store Connect its URL. |
 | `screenshots/` | Eight 6.9-inch iPhone screenshots (1290 x 2796), in upload order. |
 
