@@ -75,6 +75,14 @@ func _build() -> void:
 
 
 ## Where the saves are on this device, and how to carry a campaign to another.
+func _fit_tiles(tiles: GridContainer) -> void:
+	if not is_instance_valid(tiles):
+		return
+	var scroll := get_node_or_null("PageScroll") as ScrollContainer
+	var page: Control = scroll.get_child(0) as Control if scroll != null and scroll.get_child_count() > 0 else null
+	Widgets.fit_grids(page, [tiles])
+
+
 func _where_note() -> Label:
 	var text := "Your saves stay on this device."
 	if OS.has_feature("ios"):
@@ -134,12 +142,16 @@ func _now_card() -> Control:
 	body.add_child(bv)
 	# The day, then the four numbers as Home shows them.
 	bv.add_child(Widgets.icon_value("day", str(int(s["day"])), Style.TEXT, Style.BODY))
-	bv.add_child(Widgets.tile_grid([
+	var tiles := Widgets.tile_grid([
 		Widgets.tile("men", str(int(s["men"])), ""),
 		Widgets.tile("silver", Widgets.thousands(int(s["silver"])), ""),
 		Widgets.tile("food", str(int(s["food"])), "days"),
 		Widgets.tile("renown", str(int(s["renown"])), ""),
-	], 4))
+	], 4)
+	tiles.name = "SaveTiles"
+	bv.add_child(tiles)
+	# Two by two when four in a line would be wider than the phone (big numbers).
+	_fit_tiles.call_deferred(tiles)
 	var save := Page.button("Save here", _on_save_here, true)
 	save.name = "SaveHere"
 	if SaveSlots.spaces_left() == 0:

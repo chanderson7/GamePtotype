@@ -499,7 +499,7 @@ func _show_contract(r: Dictionary) -> void:
 			tile.add_child(tv)
 			var ic: TextureRect = Widgets.icon_rect(String(p[0]), 40.0)
 			ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			ic.modulate = Fittings.INK
+			# In its own colours (steel coin, brass star): tinted to ink it goes black on the paper.
 			tv.add_child(ic)
 			var n: Label = Style.label(("+%s" if int(p[1]) > 0 else "%s") % Widgets.thousands(int(p[1])), 34,
 				Color("3d6a2c") if int(p[1]) > 0 else Fittings.WAX)

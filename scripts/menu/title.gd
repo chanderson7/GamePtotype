@@ -24,6 +24,8 @@ const WORDMARK := "res://assets/branding/wordmark.png"
 const DAWN := Color(1.0, 0.88, 0.76)
 
 var _new_button: Button
+## Everything on Home: the scrolling column over the row of small buttons.
+var _frame: VBoxContainer
 var _backdrop
 var _sky: ColorRect
 var _drift := 0.0
@@ -80,6 +82,7 @@ func _build() -> void:
 	_point_backdrop()
 	var insets := Style.safe_insets(get_viewport())
 	var frame := VBoxContainer.new()
+	_frame = frame
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.add_theme_constant_override("separation", 0)
 	add_child(frame)
@@ -157,6 +160,9 @@ func _build() -> void:
 		Scenes.go("res://scenes/settings.tscn")))
 	# All in one line; at the larger text sizes four don't fit, and they stand two by two.
 	row.columns = 2 if row.get_child_count() > 3 and Sound.text_scale > 1.1 else row.get_child_count()
+	_fit_width()
+	if not get_viewport().size_changed.is_connected(_fit_width):
+		get_viewport().size_changed.connect(_fit_width)
 	if not Style.motion_reduced():
 		col.modulate.a = 0.0
 		col.create_tween().tween_property(col, "modulate:a", 1.0, 0.35)
@@ -171,6 +177,15 @@ func _build() -> void:
 		var opening := Opening.new()
 		layer.add_child(opening)
 		opening.setup(title)
+
+
+## Keeps Home inside the screen: the four numbers, then the small buttons, stand two by
+## two when a line of them would be wider than the phone (Widgets.fit_grids).
+func _fit_width() -> void:
+	var tiles := find_child("HomeTiles", true, false) as GridContainer
+	var row := find_child("MinorButtons", true, false) as GridContainer
+	var row_cols := 2 if row != null and row.get_child_count() > 3 and Sound.text_scale > 1.1 else (row.get_child_count() if row != null else 0)
+	Widgets.fit_grids(_frame, [tiles, row], [tiles.get_child_count() if tiles != null else 0, row_cols])
 
 
 ## The title: the wordmark, painted, over the word "Vaskaria" set clear. The opening
