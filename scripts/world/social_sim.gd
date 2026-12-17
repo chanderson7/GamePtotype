@@ -100,7 +100,7 @@ func setup(seed_val: int, lords_list: Array, settlements: Dictionary) -> void:
 			"lord_id": lord_id,
 			"residence": fief if fief != "" else String(l.get("seat", "")),
 			"status": "normal",
-			"interests": ["warband", "estate"],
+			"interests": ["army", "estate"],
 			"boundaries": ["defends fief"],
 			"memories": []
 		}
@@ -1688,7 +1688,7 @@ func request_grant(house_id: String, world_ref: RefCounted) -> Dictionary:
 	var amount: int = int(check["amount"])
 	lord["silver"] = int(lord["silver"]) - amount
 	limits["last_grant_hour"] = world_ref.hour
-	add_memory(head_pid, "Granted %d silver to the player's warband." % amount)
+	add_memory(head_pid, "Granted %d silver to the player's army." % amount)
 	return {"ok": true, "amount": amount}
 
 

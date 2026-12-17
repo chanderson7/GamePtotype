@@ -207,13 +207,13 @@ static func _chronicle_story(e: Dictionary) -> Dictionary:
 				"says": "Near %s we held our ground and let them come to us. We chose the field; they paid for it." % where if where != "" else "We held our ground and let them come to us."}
 		"player_victory":
 			return {"id": id, "theme": BOLDNESS, "title": "How we broke a lord's host" + (" at %s" % where if where != "" else ""),
-				"says": String(e.get("text", "")).replace("Your warband", "We").replace("crushed", "rode straight through")}
+				"says": String(e.get("text", "")).replace("Your army", "We").replace("crushed", "rode straight through")}
 		"grudge_avenged":
 			return {"id": id, "theme": FEAR, "title": "A debt of blood, repaid",
 				"says": "Someone killed one of ours. We found them. Nobody has tried it since."}
 		"job_completed":
 			return {"id": id, "theme": MODESTY, "title": "A job done quietly",
-				"says": "We did a job for common folk and asked no song for it. %s" % String(e.get("text", "")).replace("Your warband completed", "It was")}
+				"says": "We did a job for common folk and asked no song for it. %s" % String(e.get("text", "")).replace("Your army completed", "It was")}
 		"fief_defended":
 			return {"id": id, "theme": PRUDENCE, "title": "Holding %s" % where if where != "" else "Holding our walls",
 				"says": "Raiders came for our lands. We'd seen them coming for a day and were ready on the walls."}

@@ -13,7 +13,7 @@ const WEARINESS_LOST_HOLDING := 15.0
 ## Weariness gained when a bound village is burned.
 const WEARINESS_LOST_VILLAGE := 3.0
 
-## Weariness gained when a friendly lord's warband is routed in the field.
+## Weariness gained when a friendly lord's army is routed in the field.
 const WEARINESS_LORD_ROUTED := 5.0
 
 ## Base weariness accumulated per day at war.

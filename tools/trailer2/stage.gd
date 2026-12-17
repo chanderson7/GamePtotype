@@ -39,7 +39,7 @@ const SHOTS := {
 		"slow": {"reach": 170.0, "strike": 72.0, "pace": 0.25},
 		"lens": {"look": "squad", "team": 0, "type": "cavalry", "nth": 2, "lead": 0.5, "zoom": 3.4, "ease": 3.0}},
 	# ---- the captains
-	"roster": {"kind": "warband", "secs": 7, "shape": "tall", "culture": "vardish"},
+	"roster": {"kind": "army", "secs": 7, "shape": "tall", "culture": "vardish"},
 	"captain": {"kind": "profile", "secs": 7, "shape": "tall", "culture": "vardish"},
 	"fire": {"kind": "fire", "secs": 12, "shape": "tall", "culture": "vardish"},
 	"fall": {"kind": "battle", "secs": 15, "shape": "tall", "culture": "vardish", "foe": "kharzani",
@@ -155,7 +155,7 @@ func _begin() -> void:
 			_muster()
 			await _go("battle.tscn")
 			_fight(current_scene)
-		"warband":
+		"army":
 			_campaign()
 			_seasoned()
 			await _go("main_menu.tscn")

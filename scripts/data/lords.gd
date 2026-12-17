@@ -1,4 +1,4 @@
-## The lords of the three realms: their names, bearings, warbands and purses. Pure data
+## The lords of the three realms: their names, bearings, armies and purses. Pure data
 ## and small formulas; the world sim moves them. Tune the lords here.
 extends RefCounted
 
@@ -29,7 +29,7 @@ const HOUSES := {
 	Cultures.RYUMON: ["Kuroda", "Hosokawa", "Matsuda", "Ikeda", "Sakai", "Mori"],
 }
 
-## A lord's warband: squads by renown, between these, like a band's but bigger and more
+## A lord's army: squads by renown, between these, like a band's but bigger and more
 ## often trained.
 const SQUADS_MIN := 5
 const SQUADS_MAX := 9
@@ -70,17 +70,17 @@ const GARRISON_RECRUITS_PER_DAY := {"castle": 4, "town": 6}
 ## Renown stops growing here.
 const RENOWN_MAX := 400
 
-## Map units an hour, before the size and make-up of the warband (see WorldSim.pace):
+## Map units an hour, before the size and make-up of the army (see WorldSim.pace):
 ## the same as yours, so who catches whom comes down to who travels lighter.
 const SPEED := 40.0
 ## Hours between a lord's decisions.
 const THINK_HOURS := 3.0
-## He goes home to refill below this share of his full warband, and rides out again above
+## He goes home to refill below this share of his full army, and rides out again above
 ## REFILLED. At home he gets back this share a day, paid for at recruit prices.
 const REFILL_BELOW := 0.5
 const REFILLED := 0.85
 const REFILL_PER_DAY := 0.35
-## A lord who loses his warband is back at his seat, with what's left of it, this many
+## A lord who loses his army is back at his seat, with what's left of it, this many
 ## hours later.
 const REGROUP_HOURS := 24.0
 ## Raiding a village takes this many hours; then it burns, and pays nothing and offers no

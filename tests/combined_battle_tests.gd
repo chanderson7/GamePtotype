@@ -49,7 +49,7 @@ func _test_hostile_lord_encounter_and_withdrawal() -> void:
 	gs.persist = false
 	var w = _setup_world()
 	gs.world = w
-	gs.new_warband()
+	gs.new_army()
 
 	# Find a lord from an enemy realm
 	var enemy_realm := "kharzan"
@@ -100,7 +100,7 @@ func _test_attack_neutral_lord_causes_war() -> void:
 	gs.persist = false
 	var w = _setup_world()
 	gs.world = w
-	gs.new_warband()
+	gs.new_army()
 
 	var neutral_realm := "ryumon"
 	gs.realm_relations[neutral_realm] = 0
@@ -220,7 +220,7 @@ func _test_allied_troop_loss_conservation() -> void:
 	gs.persist = false
 	var w = _setup_world()
 	gs.world = w
-	gs.new_warband()
+	gs.new_army()
 
 	# Pick an allied lord
 	var lord = w.lords[0]

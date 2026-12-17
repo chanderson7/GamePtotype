@@ -1,6 +1,6 @@
 # Phase 5: Captains & Men
 
-The warband becomes a company of living people rather than disposable numbers.
+The army becomes a company of living people rather than disposable numbers.
 Troops cut down in battle aren't all buried where they fell: wounded soldiers travel
 in the baggage train and mend over days on the road or in camp, saving silver and
 protecting veteran experience. Captains who survive the crucible of battle earn
@@ -19,7 +19,7 @@ severely wounded rather than permanently slain.
 | **5.2** | **Casual Mode Campaign Option** | ~3 days | Toggle in Settings and campaign creation. Failed death rolls severely wound captains (scarred injury, sit out 3 battles) instead of permanent mortality. |
 | **5.3** | **Captain Specializations & Promotions** | ~1 week | Veteran milestones (battles/kills) unlock earned specialization tracks: Scout, Quartermaster, Drillmaster, Champion. Profile display & campaign effects. |
 | **5.4** | **Unique Named Heroes (Companions)** | ~1 week | Three authored wanderers (Katherine of the Pale, Tariq Windrunner, Mori the Unbroken) with distinct portraits, backstories, and unique traits in taverns. |
-| **5.5** | **Bond Vignettes & Integration Polish** | ~1 week | Interactive camp bond reflections for C, B, A pairs, Warband UI integration, phone layout polish, and full test suite verification. |
+| **5.5** | **Bond Vignettes & Integration Polish** | ~1 week | Interactive camp bond reflections for C, B, A pairs, Army UI integration, phone layout polish, and full test suite verification. |
 
 ---
 
@@ -60,7 +60,7 @@ severely wounded rather than permanently slain.
   2. **Quartermaster**: -20% daily food consumption, +15% silver and food spoils from battle, halves desertion risk when supplies run low.
   3. **Drillmaster**: +25% squad combat experience gain, reduces XP dilution from fresh recruits in town by 50%.
   4. **Champion**: +15% squad melee damage and charge impact, captain gains +25% max HP and +10 base morale shock resistance.
-- Active specialization is badged on the Warband card and Captain Profile.
+- Active specialization is badged on the Army card and Captain Profile.
 
 ### Verification
 - Tested in `tests/captain_development_tests.gd`: promotion qualification, selection, campaign bonuses, and save/load persistence.
@@ -84,6 +84,6 @@ severely wounded rather than permanently slain.
 ## 5.5 Bond Vignettes & Polish
 
 ### Design
-- When captain pairs achieve rank C, B, or A bonds, a short thematic reflection vignette unlocks on the Warband / Profile screen.
+- When captain pairs achieve rank C, B, or A bonds, a short thematic reflection vignette unlocks on the Army / Profile screen.
 - Camp reflects wounded captains resting in tents, active captains training, and bond partners conversing.
 - Phone UI polish across all screen sizes with text-scaling and accessibility support.

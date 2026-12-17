@@ -3,7 +3,7 @@
 **Date:** 2026-10-28
 
 **Status:** the first presentation slice, captain continuity, tactical feedback, captain
-profiles, the structured battle aftermath, the Warband overview and visible bond progression
+profiles, the structured battle aftermath, the Army overview and visible bond progression
 are implemented locally through 2026-10-29;
 remaining items are future proposals, with experience priorities 1–9 implemented through
 2026-10-29.
@@ -339,7 +339,7 @@ Keep a short summary first, with details available immediately:
 2. Company casualties, captain fates and survivors.
 3. Actual resolved silver, food and renown, including special objective rewards.
 4. One or two notable contributions backed by tracked events.
-5. A sensible next action: return to the map, review the warband, or inspect a fallen captain.
+5. A sensible next action: return to the map, review the army, or inspect a fallen captain.
 
 Present all numbers as the authoritative result/transaction, not a second UI calculation.
 Animating a reward counter must not apply it again. Until troop wounds exist, keep the
@@ -444,7 +444,7 @@ reopening the app gives an understandable next step.
 
 ## 14. F10 — A small quiet hub and responsive characters
 
-Give Warband an optional camp presentation: a static or lightly animated scene with clear
+Give Army an optional camp presentation: a static or lightly animated scene with clear
 Roster, Bonds, People and Memorial entry points. Keep the efficient list view available.
 The first version is a presentation layer over existing data, not a new world simulation.
 
@@ -614,7 +614,7 @@ times; input response and frame time are measured on the target phone.
 
 **Partial delivery, 2026-10-29:** the battle aftermath now reconciles casualty totals,
 campaign rewards, captain fate rolls, earned bonds, XP and training readiness in a scrollable
-report. The report is saved as the last battle. Warband captain cards open persistent profiles
+report. The report is saved as the last battle. Army captain cards open persistent profiles
 for living and fallen captains, combining portrait, status, traits, company record, progression
 and relationships. The screen now adds a company banner, payment forecast, sorting, separate
 active/wounded sections and strength, experience and bond meters while preserving its scroll

@@ -1,7 +1,7 @@
 ## The battle screen: draws the simulation, turns taps into placements and orders,
 ## and runs the HUD. All rules live in battle_sim.gd.
 ##
-## Deployment: every squad in the warband is a card in the tray. Tap a card, then tap
+## Deployment: every squad in the army is a card in the tray. Tap a card, then tap
 ## the blue zone to place it; tap a placed squad, then somewhere else to move it.
 ## Auto-place lines up whatever is left. Fight starts the battle once every squad is on
 ## the field.
@@ -9,7 +9,7 @@
 ## Battle: squads hold their ground until ordered. Advance and Hold command the whole
 ## army, or only the selected squad. Select a squad by tapping its card, its standard or
 ## its men; then tap an enemy squad to attack it, open ground twice to march there, or its
-## ability button. A line drawn with no squad selected is for the whole warband and waits
+## ability button. A line drawn with no squad selected is for the whole army and waits
 ## for a tap on it. The camera follows the fighting until you pinch, scroll or drag it.
 extends Node2D
 
@@ -551,7 +551,7 @@ var _pinch := {}
 var _pinch_lock := false
 var _pan_mouse := false
 ## Orders that wait for a second tap: a march for the selected squad to a ring on the
-## ground ({squad, at}, `at` on the field), and a line for the whole warband ({a, b}).
+## ground ({squad, at}, `at` on the field), and a line for the whole army ({a, b}).
 var _pending_march := {}
 ## Your squads placed by hand before the fight (by roster id): a line over them waits for
 ## a tap rather than moving them at once.
@@ -3380,7 +3380,7 @@ func _consume_events() -> void:
 					Sound.play("cheer", -2.0, 0.04, 4.0)
 				if mine:
 					# Yours breaking is the moment; theirs is a word over the squad. Running for
-					# it, the whole warband has one moment (see _on_retreat).
+					# it, the whole army has one moment (see _on_retreat).
 					if sim.withdrawing != Sim.PLAYER:
 						_moment("%s break" % _company_or_type(sq), "They run for the edge", Style.ENEMY_LIGHT, "retreat")
 					_card_broke[sq] = _clock
@@ -6666,7 +6666,7 @@ func _maybe_show_terrain_hint() -> void:
 	if obj_key != "rout" and not bool(cfg.get_value("objective_hints", obj_key, false)):
 		var obj_texts := {
 			"chief": ["Slay the Chief", "The enemy host is led by a named chieftain at the head of an elite bodyguard squad. Break or fell the bodyguard and the rest of the host suffers a catastrophic -35 morale shock. Slay the chief for double bounty and renown; do not let him flee the field!"],
-			"ambush": ["Ambushed in the Woods!", "You have been caught marching down a road in dense woods. Your warband starts unbraced in a vulnerable narrow column, while enemy pincers strike simultaneously from both ends. You cannot withdraw; fight to the last man!"],
+			"ambush": ["Ambushed in the Woods!", "You have been caught marching down a road in dense woods. Your army starts unbraced in a vulnerable narrow column, while enemy pincers strike simultaneously from both ends. You cannot withdraw; fight to the last man!"],
 			"village": ["Village Defense", "Bandits are raiding the village! Hold the central village square for 2 minutes against arriving waves of reinforcements. Win by routing the attackers or holding the square when time expires."],
 		}
 		var o_card: Array = obj_texts.get(obj_key, [])

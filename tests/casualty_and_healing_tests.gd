@@ -45,7 +45,7 @@ func test_casualty_split() -> void:
 	print("\n--- Casualty Split: Killed vs Wounded ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	var initial_men: int = squad["men"]
@@ -77,7 +77,7 @@ func test_headcount_and_upkeep() -> void:
 	print("\n--- Headcount, Food, and Wages Upkeep ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	squad["men"] = 10
@@ -100,7 +100,7 @@ func test_healing_on_road() -> void:
 	print("\n--- Natural Healing: Road Ticks ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	var w = preload("res://scripts/world/world_sim.gd").new()
 	w.setup(42, Cultures.VARDISH)
 	gs.world = w
@@ -129,14 +129,14 @@ func test_healing_on_road() -> void:
 	gs._tick_healing(12.0)
 	assert_eq(int(squad["wounded"]), 0, "After second 12h cycle, remaining wounded soldier is healed")
 	assert_eq(int(squad["men"]), 10, "All recovered soldiers returned to ranks")
-	assert_eq(gs.total_wounded(), 0, "No wounded remaining in warband")
+	assert_eq(gs.total_wounded(), 0, "No wounded remaining in army")
 
 
 func test_healing_while_resting() -> void:
 	print("\n--- Accelerated Healing: Resting in Camp / Settlement ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	squad["men"] = 6
@@ -159,7 +159,7 @@ func test_reinforcement_clears_wounded() -> void:
 	print("\n--- Town Reinforcement ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	var full := Troops.full_size(squad["type"])
@@ -178,7 +178,7 @@ func test_save_load_wounded_persistence() -> void:
 	print("\n--- Save/Load Roundtrip: Wounded Soldiers & Heal Clock ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	gs.army[0]["men"] = 7
 	gs.army[0]["wounded"] = 3

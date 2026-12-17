@@ -1,5 +1,5 @@
 ## Shared screen pieces: number tiles, a tab bar, titled cards and a bottom bar that stays
-## in thumb reach. Settlement, Warband and the map's sheets use them so the game reads
+## in thumb reach. Settlement, Army and the map's sheets use them so the game reads
 ## as one thing.
 ##
 ## The rules every screen follows (docs/ui-simplification-plan.md):

@@ -27,7 +27,7 @@ From the Thornwall screenshot and `settlement_screen.gd` (`_add_fief_management`
    stores are capped (`MAX_STORAGE_SILVER`, `max_food_capacity`), so a full store is
    income being lost each day, and nothing says so.
 3. **Garrison rows say who, not how.** "Doran's Shields (Doran of the Fens · 17 men)" and
-   a two-line "Take into Warband" button. The button is greyed when the warband is full
+   a two-line "Take into Army" button. The button is greyed when the army is full
    and nothing says why. Wounded men, the reason to station a squad, are an aside in
    parentheses.
 4. **Twelve "Station …" buttons** in a grid are the loudest thing on the page. The verb
@@ -44,7 +44,7 @@ From the Thornwall screenshot and `settlement_screen.gd` (`_add_fief_management`
    in green.
 8. **Renouncing is one tap.** "Renounce Fealty (Forfeit fief to crown, -25 relation)" is a
    full-width raised button at the bottom with no confirmation.
-9. **The Warband's "Your fiefdom" card** (`main_menu.gd`, `_fief_overview_row`) is two
+9. **The Army's "Your fiefdom" card** (`main_menu.gd`, `_fief_overview_row`) is two
    lines of numbers and nothing of the place.
 10. **The palisade's description promises more than the rules do.** It says the
     watchtower spots raiders early; `world_sim._burn()` adds 15 militia and multiplies the
@@ -134,9 +134,9 @@ After `build_fief_improvement` succeeds the page rebuilds as now, and the vista
 
 With reduced motion the building is simply there.
 
-### The Warband card
+### The Army card
 
-`_fief_overview_row` on the Warband gets a 120-tall `SettlementVista.make(fief_id,
+`_fief_overview_row` on the Army gets a 120-tall `SettlementVista.make(fief_id,
 world, 120)` across the top of the card, the estate as it is today, with the two lines of
 numbers under it. The same card is where the player checks on the fief from the road, so
 it should show the place.
@@ -176,8 +176,8 @@ towns keep "Garrison 40/60".
   with the troop badge, the squad's name, "Doran of the Fens · 17 men · Shields", and a
   third line "▼ 3 wounded · one heals each day" in `ENEMY_LIGHT`, or "Whole" in muted.
   A "Take back" button on the right.
-- When the warband is full the buttons are greyed and one line under the list says why:
-  "Your warband is full, 12 of 12 squads. Station one to make room."
+- When the army is full the buttons are greyed and one line under the list says why:
+  "Your army is full, 12 of 12 squads. Station one to make room."
 - Empty state: "No squads stationed. The village has only its 15 militia."
 - One button, "Station a squad here…", opens the station sheet. It is absent with one
   squad, replaced by "You can't leave your only squad."
@@ -192,7 +192,7 @@ bottom, sliding up), named `StationSheet`:
 
 - Title "Station a squad" and one line: "It stays at Thornwall, heals a wound a day and
   holds the village. At least one squad must ride with you."
-- A row per warband squad, wounded first, each with the face, "Edda · 14 of 20 men ·
+- A row per army squad, wounded first, each with the face, "Edda · 14 of 20 men ·
   Pikes", and "▼ 6 wounded · whole in 6 days here" or "Whole". A "Station" button per
   row (`Station_%d`), brass for wounded squads.
 - Stationing closes the sheet and rebuilds the page where it was.
@@ -245,10 +245,10 @@ In the vista: `params()["improvements"]`, `build()` returns `wheels`, and
 2. **The Fief tab.** Cards, tiles, garrison rows, the station sheet, the Manor rows with
    plates, the renounce confirmation, the chip fix. The rules are untouched, so
    `tests/fief_tests.gd` passes as is; `tests/screen_width_tests.gd` already loads "your
-   fief" with a full warband and should add all three improvements built and one burned
+   fief" with a full army and should add all three improvements built and one burned
    state; `tests/gathering_tests.gd` still finds `HostCard` on the tab.
 3. **The build moment.** Flash, dust, the plate crossfade, the sound.
-4. **The Warband card** crop.
+4. **The Army card** crop.
 5. **Kharzan, Ryumon and castles.** The other six painters, from the plates, and the
    castle placements, with the same render-and-look step.
 

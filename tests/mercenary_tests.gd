@@ -39,7 +39,7 @@ func _setup_gs() -> GameStateScript:
 	gs.persist = false
 	gs.world = WorldSim.new()
 	gs.world.setup(555, Cultures.VARDISH)
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 	gs.food = 200
 	gs.renown = 20
@@ -171,7 +171,7 @@ func _test_pay_follows_the_men() -> void:
 	var start := gs.silver
 	var wages := gs.daily_wages()
 	gs._upkeep()
-	_expect(expected < signed and gs.contract_daily_pay() == expected, "a warband cut down is paid for the men it has (%d, signed at %d)" % [expected, signed])
+	_expect(expected < signed and gs.contract_daily_pay() == expected, "an army cut down is paid for the men it has (%d, signed at %d)" % [expected, signed])
 	_expect(gs.silver == start + expected - wages, "and that is what the day pays")
 
 

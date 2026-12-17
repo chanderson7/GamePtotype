@@ -52,7 +52,7 @@ func _create_game_state() -> GameStateScript:
 	w.game_state = gs
 	w.setup(1234, Cultures.VARDISH)
 	gs.world = w
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 	gs.food = 200
 	gs.renown = 20

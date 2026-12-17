@@ -36,7 +36,7 @@ const HallLife = preload("res://scripts/ui/hall_life.gd")
 const Heraldry = preload("res://scripts/ui/heraldry.gd")
 const CompanyRank = preload("res://scripts/ui/company_rank.gd")
 
-## The food you can buy in one go, in days for the whole warband.
+## The food you can buy in one go, in days for the whole army.
 const FOOD_DAYS := [3, 7]
 
 var place := ""
@@ -1085,7 +1085,7 @@ func _add_garrison_card(col: VBoxContainer, fief: Dictionary) -> void:
 		keep.name = "RealmGuards"
 		card.add_child(keep)
 	if full and yours > 0:
-		card.add_child(_note("Your warband is full, %d of %d squads. Station one to make room." % [GameState.army.size(), GameState.squad_cap()]))
+		card.add_child(_note("Your army is full, %d of %d squads. Station one to make room." % [GameState.army.size(), GameState.squad_cap()]))
 	if yours > 0:
 		var pay := _note("Your companies here draw half wages: %d silver a day, from the estate's silver before your purse." % GameState.stationed_wages())
 		pay.name = "StationedWages"
@@ -1172,7 +1172,7 @@ func _squad_art(s: Dictionary) -> Control:
 	return art
 
 
-## The warband, wounded first, to choose a squad to leave here: in your fief, or with the
+## The army, wounded first, to choose a squad to leave here: in your fief, or with the
 ## garrison of a crown holding (`holding`). Leaves the page where it was.
 func _show_station_sheet(holding: bool = false) -> void:
 	if _modal != null and is_instance_valid(_modal):
@@ -2023,7 +2023,7 @@ func _lord_whereabouts(l: Dictionary) -> Dictionary:
 	if String(l.get("state", "")) == "prisoner":
 		return {"text": "a captive", "place": ""}
 	if String(l.get("state", "")) == "regroup":
-		return {"text": "gathering a new warband", "place": ""}
+		return {"text": "gathering a new army", "place": ""}
 	var p = w.party(int(l.get("party", -1)))
 	if p == null:
 		return {"text": "away", "place": ""}
@@ -2102,7 +2102,7 @@ func _add_recruits(col: VBoxContainer) -> void:
 		var back: float = float(GameState.world.offers_back.get(place, GameState.world.hour)) - GameState.world.hour
 		card.add_child(Widgets.chip_row([Widgets.chip("No one looking for work · more in %s" % Style.time_short(maxf(1.0, ceil(back))), Style.TEXT, "", "clock")]))
 	elif full:
-		card.add_child(_note("Your warband is full. Win renown to lead more companies.", Style.ENEMY_LIGHT))
+		card.add_child(_note("Your army is full. Win renown to lead more companies.", Style.ENEMY_LIGHT))
 
 
 func _add_tavern_heroes(col: VBoxContainer) -> void:
@@ -2404,7 +2404,7 @@ func _squad_row(s: Dictionary, in_town: bool = true) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	v.add_child(row)
-	# The captain's face, as in the Warband, with the troop's own icon at its corner.
+	# The captain's face, as in the Army, with the troop's own icon at its corner.
 	row.add_child(_squad_art(s))
 	var text := _text_column(row)
 	text.add_theme_constant_override("separation", 6)
@@ -2540,7 +2540,7 @@ func _on_buy_food(rations: int) -> void:
 	_paid(GameState.buy_food(rations), "provisions")
 
 
-## Whether paying `cost` leaves less than two days of the warband's wages in the purse.
+## Whether paying `cost` leaves less than two days of the army's wages in the purse.
 func _hire_is_tight(cost: int) -> bool:
 	return GameState.silver - cost < 2 * GameState.daily_outgoings()
 
@@ -2574,7 +2574,7 @@ func _confirm_hire(index: int, cost: int, days_after: int) -> void:
 		_modal.queue_free()
 	var col := Widgets.sheet(self, "Hire with a thin purse?", "HireConfirm", func(): _modal = null)
 	_modal = col.get_parent().get_parent().get_parent().get_parent() as Control
-	col.add_child(_note("After paying %s silver, the purse holds %d %s of wages. Unpaid men leave the warband." % [
+	col.add_child(_note("After paying %s silver, the purse holds %d %s of wages. Unpaid men leave the army." % [
 		Widgets.thousands(cost), days_after, "day" if days_after == 1 else "days"], Style.TEXT))
 	var yes := _button("Hire anyway", func():
 		Widgets.close_sheet(col)

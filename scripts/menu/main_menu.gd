@@ -1,4 +1,4 @@
-## The warband: the squads, captains, bonds and the fallen that carry between battles.
+## The army: the squads, captains, bonds and the fallen that carry between battles.
 ## Opened from the map. Run on its own (no campaign yet), it can still start a battle.
 extends Control
 
@@ -39,7 +39,7 @@ const JOB_ICONS := {"hunt": "skull", "courier": "mail", "relief": "food"}
 
 func _ready() -> void:
 	theme = Style.make_theme()
-	_tab = Scenes.warband_tab
+	_tab = Scenes.army_tab
 	Sound.set_loop("camp")
 	_build()
 
@@ -49,7 +49,7 @@ func _exit_tree() -> void:
 
 
 func _build() -> void:
-	var keep := _scroll.scroll_vertical if _scroll != null else Scenes.warband_scroll
+	var keep := _scroll.scroll_vertical if _scroll != null else Scenes.army_scroll
 	for child in get_children():
 		child.queue_free()
 
@@ -67,7 +67,7 @@ func _build() -> void:
 	_scroll = col.get_parent().get_parent() as ScrollContainer
 
 	# Who you are, where, and what you have. The camp's banner says the people.
-	col.add_child(Style.label("Warband", 64, Style.BRASS))
+	col.add_child(Style.label("Army", 64, Style.BRASS))
 	var w = GameState.world
 	if w != null:
 		var pace: float = w.party_pace(w.player())
@@ -92,7 +92,7 @@ func _build() -> void:
 		{"id": "bonds", "label": "Bonds", "badge": GameState.new_bond_talks().size()},
 		{"id": "deeds", "label": "Deeds", "badge": GameState.active_jobs.size()},
 	]
-	col.add_child(Widgets.tab_bar(tabs, _tab, _on_tab, "WarbandTabs"))
+	col.add_child(Widgets.tab_bar(tabs, _tab, _on_tab, "ArmyTabs"))
 
 	# Every tab is built, and only the open one shown, so links into any of them work.
 	var camp := VBoxContainer.new()
@@ -172,7 +172,7 @@ func _build() -> void:
 	for s in active:
 		roster.add_child(_squad_row(s))
 	if GameState.army.is_empty():
-		roster.add_child(Style.label("Your warband is gone. Raise a new one.", Style.BODY, Style.ENEMY_LIGHT))
+		roster.add_child(Style.label("Your army is gone. Raise a new one.", Style.BODY, Style.ENEMY_LIGHT))
 	if GameState.in_town():
 		var total := 0
 		var cheapest := 0
@@ -244,17 +244,17 @@ func _tiles() -> Control:
 		Widgets.tile("men", str(GameState.total_men()), "+%d wounded" % wounded if wounded > 0 else "all fit"),
 		Widgets.tile("renown", "%d" % GameState.renown, "renown"),
 	], 2)
-	grid.name = "WarbandTiles"
+	grid.name = "ArmyTiles"
 	if _shown_silver >= 0 and _shown_silver != GameState.silver:
 		Widgets.tick_to(grid.get_child(0).find_child("Value", true, false), _shown_silver, GameState.silver, func(v): return Widgets.thousands(v), "silver")
 	_shown_silver = GameState.silver
 	# Men back on their feet (or lost) since you last looked at the company are counted
 	# in: the number runs to what it is now, with the change rising off it.
 	var men := GameState.total_men()
-	var seen := int(Scenes.warband_men_seen)
+	var seen := int(Scenes.army_men_seen)
 	if seen >= 0 and seen != men:
 		Widgets.tick_to(grid.get_child(2).find_child("Value", true, false), seen, men, func(v): return str(v), "men")
-	Scenes.warband_men_seen = men
+	Scenes.army_men_seen = men
 	return grid
 
 
@@ -262,7 +262,7 @@ func _on_tab(id: String) -> void:
 	if id == _tab:
 		return
 	_tab = id
-	Scenes.warband_tab = id
+	Scenes.army_tab = id
 	Sound.play("click", 0.0, 0.05)
 	_scroll.scroll_vertical = 0
 	_build()
@@ -272,12 +272,12 @@ func _on_tab(id: String) -> void:
 ## their head (`height`), so the fire is never out of sight.
 func _camp_header(height: float = 300.0) -> Control:
 	var stage := Control.new()
-	stage.name = "WarbandCampStage"
+	stage.name = "ArmyCampStage"
 	stage.custom_minimum_size.y = height
 	stage.clip_contents = true
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var camp := StoryArt.location("company_camp", 0)
-	camp.name = "WarbandCampIllustration"
+	camp.name = "ArmyCampIllustration"
 	camp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	camp.modulate = _camp_light()
 	stage.add_child(camp)
@@ -529,7 +529,7 @@ const MEMORIAL_ROWS := 3
 ## The memorial at camp, open on `focus` (a fallen captain's id, or -1), at their gathering
 ## when `gather`.
 func _open_memorial(focus: int = -1, gather: bool = false) -> void:
-	Scenes.warband_scroll = _scroll.scroll_vertical if _scroll != null else 0
+	Scenes.army_scroll = _scroll.scroll_vertical if _scroll != null else 0
 	if focus < 0 and gather and not GameState.unmourned().is_empty():
 		focus = int(GameState.unmourned()[0].get("id", -1))
 	Scenes.memorial_focus = focus
@@ -574,7 +574,7 @@ func _memorial_strip() -> Control:
 func _jump_to_fallen() -> void:
 	if _tab != "camp":
 		_tab = "camp"
-		Scenes.warband_tab = "camp"
+		Scenes.army_tab = "camp"
 		_build()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -666,7 +666,7 @@ func _sort_control() -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	col.add_child(Widgets.section("Sort"))
-	var seg := Widgets.segmented(["", "", "", "", ""], clampi(Scenes.warband_sort, 0, 4), _on_sort, "WarbandSort", SORT_ICONS)
+	var seg := Widgets.segmented(["", "", "", "", ""], clampi(Scenes.army_sort, 0, 4), _on_sort, "ArmySort", SORT_ICONS)
 	for i in SORT_TIPS.size():
 		var tab := seg.find_child("Tab_%d" % i, true, false) as Button
 		if tab != null:
@@ -677,14 +677,14 @@ func _sort_control() -> Control:
 
 
 func _on_sort(index: int) -> void:
-	Scenes.warband_scroll = _scroll.scroll_vertical if _scroll != null else 0
-	Scenes.warband_sort = index
+	Scenes.army_scroll = _scroll.scroll_vertical if _scroll != null else 0
+	Scenes.army_sort = index
 	_build()
 
 
 func _sorted_roster(source: Array) -> Array:
 	var roster := source.duplicate()
-	match Scenes.warband_sort:
+	match Scenes.army_sort:
 		1:
 			roster.sort_custom(func(a, b):
 				var ar := Troops.ORDER.find(String(a.get("type", "")))
@@ -795,7 +795,7 @@ func _squad_row(s: Dictionary) -> Control:
 	# Strength, then the level as pips and Train when it's ready.
 	var strength := Widgets.meter(float(men) / maxf(1.0, float(full)),
 		Style.MORALE_HIGH if men >= full * 0.65 else (Style.MORALE_MID if men >= full * 0.35 else Style.MORALE_LOW), 12.0)
-	strength.name = "WarbandMeter"
+	strength.name = "ArmyMeter"
 	text.add_child(strength)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
@@ -1078,7 +1078,7 @@ func _bond_row(bond: Dictionary) -> Control:
 
 
 func _open_bond(a_id: int, b_id: int) -> void:
-	Scenes.warband_scroll = _scroll.scroll_vertical if _scroll != null else 0
+	Scenes.army_scroll = _scroll.scroll_vertical if _scroll != null else 0
 	Scenes.active_bond_a_id = a_id
 	Scenes.active_bond_b_id = b_id
 	Scenes.bond_conversation_return = "res://scenes/main_menu.tscn"
@@ -1259,7 +1259,7 @@ func _add_profile_tap(panel: PanelContainer, captain_id: int, captain_name: Stri
 
 
 func _open_captain(captain_id: int) -> void:
-	Scenes.warband_scroll = _scroll.scroll_vertical if _scroll != null else 0
+	Scenes.army_scroll = _scroll.scroll_vertical if _scroll != null else 0
 	Scenes.active_captain_id = captain_id
 	Scenes.captain_profile_return = "res://scenes/main_menu.tscn"
 	Scenes.go("res://scenes/captain_profile.tscn")

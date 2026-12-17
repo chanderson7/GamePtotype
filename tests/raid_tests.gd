@@ -43,7 +43,7 @@ func _has_text(n: Node, text: String) -> bool:
 	return false
 
 
-## A warband of `n` squads of `men` spearmen each.
+## An army of `n` squads of `men` spearmen each.
 ## A company of the army as it started, to copy: a lost fight earlier in the test can
 ## leave the army empty, and a company copied from nothing has no troop type.
 var _company := {}

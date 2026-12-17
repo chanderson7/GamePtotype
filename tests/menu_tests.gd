@@ -286,36 +286,36 @@ func _run() -> void:
 	hour = gs.world.hour
 	await create_timer(0.2).timeout
 	check(gs.world.hour == hour and gs.bond_intro_pending(), "the introduction pauses time and waits for acknowledgment")
-	button("View my warband").pressed.emit()
+	button("View my army").pressed.emit()
 	await transition()
-	check(current_scene.scene_file_path.ends_with("main_menu.tscn") and gs.bond_intro_seen, "viewing bonds acknowledges the introduction and opens Warband")
+	check(current_scene.scene_file_path.ends_with("main_menu.tscn") and gs.bond_intro_seen, "viewing bonds acknowledges the introduction and opens Army")
 	var crown_card: Node = current_scene.find_child("CrownPathCard", true, false)
 	check(crown_card != null and crown_card.find_child("CrownPath", true, false) != null
 		and crown_card.find_child("CrownPath", true, false).get_child_count() == 5,
 		"Deeds shows the road to a crown, every step ticked or open")
 	var way_back = scenes._back_button(current_scene)
-	check(way_back != null and way_back.name == "BackButton", "Escape and a phone's back find the Warband's way to the map")
-	check(current_scene.find_child("WarbandCampIllustration", true, false) != null and current_scene.find_children("CaptainPortrait", "TextureRect", true, false).size() >= gs.army.size(),
-		"Warband combines the camp header with stable captain portraits")
-	check(current_scene.find_child("CompanyBanner", true, false) != null and current_scene.find_child("WarbandSort", true, false) != null,
-		"Warband shows the company banner and selectable roster sorting")
+	check(way_back != null and way_back.name == "BackButton", "Escape and a phone's back find the Army's way to the map")
+	check(current_scene.find_child("ArmyCampIllustration", true, false) != null and current_scene.find_children("CaptainPortrait", "TextureRect", true, false).size() >= gs.army.size(),
+		"Army combines the camp header with stable captain portraits")
+	check(current_scene.find_child("CompanyBanner", true, false) != null and current_scene.find_child("ArmySort", true, false) != null,
+		"Army shows the company banner and selectable roster sorting")
 	var pay = current_scene.find_child("NextPayCard", true, false)
 	check(pay != null and pay.find_child("Pay_silver", true, false) != null and pay.find_child("Pay_food", true, false) != null,
-		"Warband forecasts the next wage and food payment")
+		"Army forecasts the next wage and food payment")
 	check(_has_text(current_scene, "Active companies") and _has_text(current_scene, "Wounded captains"),
 		"active and wounded companies are visually separated")
-	check(current_scene.find_children("WarbandMeter", "", true, false).size() >= gs.army.size()
+	check(current_scene.find_children("ArmyMeter", "", true, false).size() >= gs.army.size()
 		and current_scene.find_children("LevelPips", "", true, false).size() >= gs.army.size(),
 		"each company shows its strength and its level")
 	check(current_scene.find_children("CaptainAndTroopArt", "", true, false).size() == gs.army.size(),
 		"captain portraits keep their tactical troop icons on a badge")
-	check(button("Music: on") == null, "Warband no longer houses audio settings")
-	var sort = current_scene.find_child("WarbandSort", true, false)
+	check(button("Music: on") == null, "Army no longer houses audio settings")
+	var sort = current_scene.find_child("ArmySort", true, false)
 	sort.find_child("Tab_4", true, false).pressed.emit()
 	await process_frame
 	await process_frame
-	check(scenes.warband_sort == 4 and int(current_scene.find_child("WarbandSort", true, false).get_meta("picked", -1)) == 4,
-		"Warband remembers the selected captain-name sort")
+	check(scenes.army_sort == 4 and int(current_scene.find_child("ArmySort", true, false).get_meta("picked", -1)) == 4,
+		"Army remembers the selected captain-name sort")
 	var bonds_tab_button := current_scene.find_child("Tab_bonds", true, false) as Button
 	check(bonds_tab_button != null and bonds_tab_button.text.ends_with("1"), "the Bonds tab says a talk waits at the fire")
 	current_scene._on_tab("bonds")
@@ -336,7 +336,7 @@ func _run() -> void:
 	talks = current_scene.find_children("BondConversation_*", "Button", true, false)
 	check(current_scene.scene_file_path.ends_with("main_menu.tscn") and not talks.is_empty()
 		and not talks[0].find_child("NewDot", true, false).visible,
-		"returning to Warband clears only the conversation's new marker")
+		"returning to Army clears only the conversation's new marker")
 	var profiled: Dictionary = gs.army[0]["captain"]
 	var profile_button: Button = current_scene.find_child("CaptainProfile_%d" % int(profiled["id"]), true, false)
 	check(profile_button != null, "the whole captain card is an available profile touch target")
@@ -346,7 +346,7 @@ func _run() -> void:
 	profile_button.pressed.emit()
 	await transition()
 	check(current_scene.scene_file_path.ends_with("captain_profile.tscn") and _has_text(current_scene, String(profiled["name"])),
-		"captain profile carries identity from the Warband roster")
+		"captain profile carries identity from the Army roster")
 	check(_has_text(current_scene, "Campaign record") and _has_text(current_scene, "Company progress"),
 		"captain profile presents traits, record, progression and bonds")
 	check(current_scene.find_child("BackButton", true, false) != null and current_scene.find_child("RecordCard", true, false) != null,
@@ -356,7 +356,7 @@ func _run() -> void:
 	await transition()
 	await process_frame
 	check(current_scene.scene_file_path.ends_with("main_menu.tscn") and current_scene._scroll.scroll_vertical == remembered_scroll,
-		"captain profile returns to the remembered Warband position")
+		"captain profile returns to the remembered Army position")
 	DirAccess.remove_absolute(sound.settings_path)
 	SaveSlots.clear()
 	DirAccess.remove_absolute(SaveSlots.dir)

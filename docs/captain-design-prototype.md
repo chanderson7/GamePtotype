@@ -101,12 +101,12 @@ their face smiling.
   rows: the seeded draws are the same and in the same order, with the new ones (eye
   spacing, lip, freckles, mole) drawn after.
 - **Expressions read at the sizes that matter** (`expressions`, `sizes`). Grim, fear,
-  warm, grief and pain are clear at the Warband size and above. At the camp token
+  warm, grief and pain are clear at the Army size and above. At the camp token
   (36 × 48) they mostly don't, in either generator; the token should keep the resting face.
 - **Rank and role show** (`uniforms`). The veteran cloak reads at every size; the role
-  tokens read at the Warband size and above, and are a few pixels at the battle card.
+  tokens read at the Army size and above, and are a few pixels at the battle card.
 - **Where it's about even:** the two smallest sizes. The prototype's gain is from the
-  Warband roster up: the bond intro, the talk screens, the death roll, the profile.
+  Army roster up: the bond intro, the talk screens, the death roll, the profile.
 
 ## What adoption changed
 

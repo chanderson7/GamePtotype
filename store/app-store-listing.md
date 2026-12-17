@@ -24,13 +24,13 @@ The one thing still needed from a Mac is a build. Run `tools/testflight.sh` (see
 
 The game reports its version as **1.0**: that is `application/config/version` in `project.godot`, which the upload script writes into the build. The version in App Store Connect has to be the same, and it already is.
 
-**Promotional text** (170 allowed, this one is 150). It can be changed later without a new build:
+**Promotional text** (170 allowed, this one is 148). It can be changed later without a new build:
 
-> Lead a warband across the Three Realms. Command real-time squad battles with one thumb, keep your captains alive, and carve out a kingdom of your own.
+> Lead an army across the Three Realms. Command real-time squad battles with one thumb, keep your captains alive, and carve out a kingdom of your own.
 
 **Description** (4,000 allowed):
 
-> Raise a warband and lead it in battle, on a phone, with one thumb.
+> Raise an army and lead it in battle, on a phone, with one thumb.
 >
 > Vaskaria is a medieval sandbox across the Three Realms. Pick one of three peoples (the Vardish of the northern keeps, the Kharzani of the desert cities, the Ryumon of the isles), hire your first companies, and ride out. Where you go, whom you serve and whom you fight is up to you.
 >
@@ -49,9 +49,9 @@ The game reports its version as **1.0**: that is `application/config/version` in
 > MADE FOR IPHONE
 > Plays in portrait, one-handed. No account, no ads, no internet needed. Your campaign saves as you go, and a battle interrupted by a call picks up where you left it.
 
-**Keywords** (100 allowed, this one is 100; commas, no spaces). The name and subtitle are already searchable, so their words ("Vaskaria", "battles", "Three Realms") are left out. App Review doesn't allow other games' names here, so there are none.
+**Keywords** (100 allowed, this one is 99; commas, no spaces). The name and subtitle are already searchable, so their words ("Vaskaria", "battles", "Three Realms") are left out. App Review doesn't allow other games' names here, so there are none.
 
-> medieval,tactics,strategy,warband,rpg,sandbox,siege,kingdom,knights,army,squad,commander,offline,war
+> medieval,tactics,strategy,rpg,sandbox,siege,kingdom,knights,army,squad,commander,offline,war,castle
 
 **Support URL:** SUPPORT_URL. This is where you host `store/support.html`.
 

@@ -362,7 +362,7 @@ def fields(kind):
 # ------------------------------------------------------------------ parties
 
 def rider(frame):
-    """Your warband on the road: a rider under a banner, side on, trotting right."""
+    """Your army on the road: a rider under a banner, side on, trotting right."""
     g = Grid(18, 18)
     lift = 1 if frame == 1 else 0
     # banner on a pole
@@ -411,7 +411,7 @@ def bandits(frame):
 
 
 def lord(frame):
-    """A lord's warband: a mounted lord under a tall banner in his realm's colors, a
+    """A lord's army: a mounted lord under a tall banner in his realm's colors, a
     rider at his side and a spearman on foot."""
     g = Grid(26, 22)
     lift = 1 if frame == 1 else 0

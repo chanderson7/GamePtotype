@@ -155,7 +155,7 @@ static func words_for(culture: String, killed: bool) -> Array:
 	return out
 
 
-## A new captain of `culture`. `id` must be unique across the warband; `taken` lists
+## A new captain of `culture`. `id` must be unique across the army; `taken` lists
 ## first names already in use, so two captains don't share one.
 static func make(rng: RandomNumberGenerator, id: int, type: String, taken: Array = [], culture: String = Cultures.VARDISH) -> Dictionary:
 	var names: Array = Cultures.info(culture)["first"]

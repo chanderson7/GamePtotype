@@ -61,7 +61,7 @@ func _create_game_state() -> GameStateScript:
 	w.parties = [w.player()]
 	w._reindex_parties()
 	gs.world = w
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 	gs.food = 200
 	gs.renown = 20
@@ -165,7 +165,7 @@ func test_garrison_management_and_healing() -> void:
 	# Station in garrison
 	var ok: bool = gs.station_squad_in_fief(sid)
 	assert_true(ok, "Squad successfully stationed in fief garrison")
-	assert_eq(gs.army.size(), initial_army_count - 1, "Warband squad count reduced by 1")
+	assert_eq(gs.army.size(), initial_army_count - 1, "Army squad count reduced by 1")
 	assert_eq(gs.player_fief.get("garrison", []).size(), 1, "Fief garrison holds 1 squad")
 	assert_eq(gs.world.garrisons.get("kettlebrook", []).size(), 1, "world.garrisons tracks stationed squad")
 
@@ -177,8 +177,8 @@ func test_garrison_management_and_healing() -> void:
 
 	# Withdraw squad from garrison
 	var withdrawn: bool = gs.withdraw_squad_from_fief(0)
-	assert_true(withdrawn, "Squad successfully withdrawn from garrison into warband")
-	assert_eq(gs.army.size(), initial_army_count, "Warband squad count restored")
+	assert_true(withdrawn, "Squad successfully withdrawn from garrison into army")
+	assert_eq(gs.army.size(), initial_army_count, "Army squad count restored")
 	assert_eq(gs.player_fief.get("garrison", []).size(), 0, "Fief garrison empty after withdrawal")
 
 
@@ -396,7 +396,7 @@ func test_stationed_wages() -> void:
 	var field_wages: int = gs.daily_wages()
 	gs._upkeep()
 	assert_eq(int(gs.player_fief["silver"]), 500 - owed, "Paid from the estate's silver first")
-	assert_eq(gs.silver, purse - field_wages, "The purse pays only the warband in the field")
+	assert_eq(gs.silver, purse - field_wages, "The purse pays only the army in the field")
 	gs.player_fief["silver"] = 0
 	purse = gs.silver
 	gs._upkeep()

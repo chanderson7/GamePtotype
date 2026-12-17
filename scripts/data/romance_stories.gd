@@ -130,7 +130,7 @@ const EDDA_STORY := {
 					"memory": "The muster I paid for, standing watch over the villages."},
 				{"id": "defend_district", "name": "Defend the Valley", "text": "We'll hold the valley ourselves.", "tag": "your company guards Ravensford's roads", "face": "warm",
 					"promise": "Edda: Then the valley roads are yours until the raiders are gone. Thornwall first; they always come for Thornwall first.",
-					"response": "Your warband drives the raiders off. The villagers meet Edda on the road with bread and blessings for the company.\n\nEdda: They'll tell this one at the hearth for years, and they'll get your name wrong. I won't.",
+					"response": "Your army drives the raiders off. The villagers meet Edda on the road with bread and blessings for the company.\n\nEdda: They'll tell this one at the hearth for years, and they'll get your name wrong. I won't.",
 					"memory": "The day the company held the valley."},
 				{"id": "correspondence", "name": "Broker an Accord", "text": "Give me the letters. I ride tonight.", "tag": "carry word to the allied houses", "face": "amused",
 					"promise": "She presses the sealed letters into your hand, the wax still soft.\n\nEdda: One reply from each house. Don't let anyone talk you into carrying a fourth.",

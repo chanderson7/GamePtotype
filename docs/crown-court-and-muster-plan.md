@@ -134,7 +134,7 @@ A gathering's first day is the lists, then the feast as usual.
 
 - **Who rides:** your captains (one from each company you choose, up to three) and one
   champion per lord present (generated from the lord's culture and renown, like a lord's
-  warband captain).
+  army captain).
 - **How it's decided:** the existing duel rules, run as a bracket in auto-resolve with a
   short animated results strip (pixel faces, lances; no new battle mode). Each bout is a
   line: "Brann unhorses Lord Osric's champion at the second pass."

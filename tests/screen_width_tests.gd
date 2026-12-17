@@ -1,4 +1,4 @@
-## Phone screens fit the phone: on the Warband (every tab), a settlement (your fief and
+## Phone screens fit the phone: on the Army (every tab), a settlement (your fief and
 ## another), and People (every tab), nothing reaches past the right edge of the screen,
 ## even for a crowned company with a fief, bonds and captive lords. A row of buttons or a
 ## line of text that won't wrap stretches the whole page and cuts everything off.
@@ -73,9 +73,9 @@ func _init() -> void:
 		"a crowned company with a fief, bonds and captive lords")
 
 	for tab in ["camp", "companies", "deeds"]:
-		sc.warband_tab = tab
+		sc.army_tab = tab
 		change_scene_to_file("res://scenes/main_menu.tscn")
-		await _fits("the Warband's %s tab" % tab)
+		await _fits("the Army's %s tab" % tab)
 	change_scene_to_file("res://scenes/settlement.tscn")
 	await _fits("your fief")
 	# The same page with everything built, a squad left in the garrison and the store full.

@@ -309,7 +309,7 @@ func _check_march_fights_back() -> void:
 
 
 ## Retreat: free before the fight; in it, a share of each company's men is left behind;
-## cut off, the warband runs for its edge and the battle goes on while the enemy rides it down.
+## cut off, the army runs for its edge and the battle goes on while the enemy rides it down.
 func _check_retreat() -> void:
 	var early := Sim.new()
 	early.setup(_army(5), _army(6), 11)
@@ -1137,7 +1137,7 @@ func _check_cultures() -> void:
 				own = false
 		var home: String = gs.world.player().node
 		_expect(own and home == WorldData.capital_of_culture(c),
-			"a %s warband has %s captains and companies, and starts at %s" % [
+			"a %s army has %s captains and companies, and starts at %s" % [
 				Cultures.info(c)["people"], Cultures.info(c)["people"], WorldData.settlement(home)["name"]])
 		gs.free()
 
@@ -1446,7 +1446,7 @@ func _check_travel() -> void:
 
 	var before := w.hour
 	w.step(5.0)
-	_expect(w.hour == before, "the clock stands still while the warband does")
+	_expect(w.hour == before, "the clock stands still while the army does")
 	w.wait(8.0)
 	_ride(w, 20.0)
 	_expect(absf(w.hour - before - 8.0) < 0.001, "waiting eight hours takes eight hours")
@@ -1471,9 +1471,9 @@ func _check_encounters() -> void:
 	var stopped := w.hour
 	w.step(5.0)
 	_expect(found.size() == 1 and w.encounter == band.id and w.hour == stopped,
-		"a band on the road stops the warband and the clock")
+		"a band on the road stops the army and the clock")
 	w.win_encounter()
-	_expect(w.bands().is_empty() and w.busy(), "a beaten band is gone and the warband rides on")
+	_expect(w.bands().is_empty() and w.busy(), "a beaten band is gone and the army rides on")
 	w.step(10.0)
 	w.wait(30.0)
 	w.step(40.0)
@@ -1511,7 +1511,7 @@ func _check_world_saves() -> void:
 	var gs2 = GameStateScript.new()
 	gs2.persist = false
 	gs2.from_dict(JSON.parse_string(data))
-	_expect(JSON.stringify(gs2.to_dict()) == data, "a saved campaign loads back with its warband, place and hour")
+	_expect(JSON.stringify(gs2.to_dict()) == data, "a saved campaign loads back with its army, place and hour")
 	gs.free()
 	gs2.free()
 
@@ -1534,7 +1534,7 @@ func _check_realms() -> void:
 	w.set_owner("highcliff", "kharzan")
 	var seat := w.capital_of("vardmark")
 	_expect(seat == "marchgate" and w.owner_of("ashby") == "kharzan" and w.home() == "marchgate",
-		"a realm that loses its capital rules from what it has left, and your warband regroups there (%s)" % seat)
+		"a realm that loses its capital rules from what it has left, and your army regroups there (%s)" % seat)
 	for id in w.villages_of("vardmark"):
 		w.set_owner(id, "kharzan")
 	w.set_owner("marchgate", "kharzan")
@@ -1759,7 +1759,7 @@ func _check_sieges() -> void:
 		"villages keep a 15-man local defensive militia that resists raids")
 
 
-## Lords ride the map with warbands of their own, choose what to do by their realm's needs
+## Lords ride the map with armies of their own, choose what to do by their realm's needs
 ## and their bearing, fight each other and the bandits, and pay their way.
 func _check_lords() -> void:
 	var w := _quiet_world(4)
@@ -1994,7 +1994,7 @@ func _check_campaign_battles() -> void:
 	gs.start_encounter_battle()
 	gs.apply_result({"won": false, "squads": {}})
 	_expect(gs.world.here() == "highcliff" and gs.world.hour >= hour + WorldSim.REGROUP_HOURS and gs.world.party(band.id) != null,
-		"a beaten warband regroups at its capital half a day later, and the bandits stay")
+		"a beaten army regroups at its capital half a day later, and the bandits stay")
 	gs.free()
 
 
@@ -2033,7 +2033,7 @@ func _check_captains() -> void:
 	sim.dispose()
 	var state := GameStateScript.new()
 	state.persist = false
-	state.new_warband()
+	state.new_army()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
 	var expected := String(saved["army"][0]["captain"]["appearance_id"])
 	for squad in saved["army"]:
@@ -2146,7 +2146,7 @@ func _check_bonds_and_grief() -> void:
 func _check_camp_memory() -> void:
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	var s1: Dictionary = gs.army[0]
 	var s2: Dictionary = gs.army[1]
 	var c1: Dictionary = s1["captain"]
@@ -2203,7 +2203,7 @@ func _check_upkeep() -> void:
 	var men: int = gs.total_men()
 	_expect(gs.silver == Economy.START_SILVER and gs.food_days() == Economy.START_FOOD_DAYS and gs.army.size() == 5 \
 			and gs.squad_cap() == Economy.SQUADS_BASE,
-		"a new warband has %d silver, %d days of food and five squads, and may lead %d" % [gs.silver, gs.food_days(), gs.squad_cap()])
+		"a new army has %d silver, %d days of food and five squads, and may lead %d" % [gs.silver, gs.food_days(), gs.squad_cap()])
 	var wages: int = gs.daily_wages()
 	var silver: int = gs.silver
 	var food: int = gs.food
@@ -2471,7 +2471,7 @@ func _check_campaigns() -> void:
 			all_ok = false
 		if r["squads"] > 5:
 			grew += 1
-	_expect(all_ok, "every warband lasts the month, never below 50 men, rarely short of pay or food, and makes a name")
+	_expect(all_ok, "every army lasts the month, never below 50 men, rarely short of pay or food, and makes a name")
 	_expect(grew >= CAMPAIGN_SEEDS - 1, "and most grow (%d of %d lead more squads than they started with)" % [grew, CAMPAIGN_SEEDS])
 
 

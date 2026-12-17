@@ -18,7 +18,7 @@ What was left, and why:
 - **Brand:** only the wordmark came over from `app-logo` and sits on Home over the title
   label, with the Cinzel text as a fallback. The app icon still waits on a choice.
 - **Iron Company** is renamed **Mortal** in New campaign and Settings; change it freely.
-- **Not done:** tab icons on the Warband and settlement tab bars (five tabs with icon and word
+- **Not done:** tab icons on the Army and settlement tab bars (five tabs with icon and word
   overflow a phone); the settlement keeps its own shell rather than `Page.frame`; the marshal
   army's "Expedition timed out" outcome type (it lives in `marshal_armies.gd`); the arrival
   subtitle's realm (in `travel_presentation.gd`); the map's top-bar pills stay 64 tall; men and
@@ -41,7 +41,7 @@ numbers below refer to the files at commit `2c2ef8a`.
 ## What the survey found
 
 The game has a good kit and an uneven use of it. Four recent screens use tiles, chips, faces,
-meters and cards; the older and larger ones (the map, the Warband roster, the Work and Crown
+meters and cards; the older and larger ones (the map, the Army roster, the Work and Crown
 tabs, the battle result, Home, Saves, People) say the same things in sentences. Across the
 whole game the same five problems repeat:
 
@@ -57,7 +57,7 @@ whole game the same five problems repeat:
    "Reinforce all · 240 silver" are still there. A label should be the verb; the price goes
    under it.
 3. **The same fact is on screen twice or three times.** Men and morale show on the battle card,
-   the standard and the info line at once. Wounded men show in the Warband header tile, the
+   the standard and the info line at once. Wounded men show in the Army header tile, the
    Companies summary and twice in every row. Every battle "moment" also fires as a ticker line.
    The romance talk states a choice's effect in the tag, again on confirm, and again as a
    reaction chip. The Saves screen says how many free slots there are in two places. The full
@@ -116,7 +116,7 @@ Do this first; every screen change below leans on it.
 | `Widgets.card(..., gold := false)` | the gathering card, camp moment card, promotion card borders |
 | `Widgets.segmented(options, current, on_pick, icons := [])` | map time controls, Lords filters, lord order buttons, chronicle filters, gathering kind |
 | `Widgets.rank_badge(letter)` | "Rank C" text in bond rows, bond talk chips, battle rank-up chip |
-| `Page.frame(root)` one shell: background, scroll, margins 32/48, column separation 18 | the hand-built shells in Warband, profile, People, settlement, new campaign |
+| `Page.frame(root)` one shell: background, scroll, margins 32/48, column separation 18 | the hand-built shells in Army, profile, People, settlement, new campaign |
 | `Style.time_short(hours)` one formatter ("8 h", "2 days") | four wordings of ride time across map, crown court and People |
 
 Delete after the moves: `settlement_screen._card/_chip/_section`, `map_screen._resource_icon`
@@ -261,7 +261,7 @@ hall · 3".
 6. Raise all talk text to 22 and the small buttons (Draw swords 60, silver offers 56, close 64)
    to 80.
 
-### Warband (`menu/main_menu.gd`)
+### Army (`menu/main_menu.gd`)
 
 1. **The roster row** (mockup 1): face with the troop badge, name with `men` 11/12 and
    `wounded` 1 on the right, captain with temperament and quirk icons and a gold Promotion chip,
@@ -292,7 +292,7 @@ hall · 3".
 
 Already the reference. Remaining: level shown in the hero and the Progress aside; the fallen
 story repeats the record tiles (402–404); the xp meter fills differently here (within level) and
-on the Warband (total); "back in N" has no unit; the Bonds card should use the shared bond row;
+on the Army (total); "back in N" has no unit; the Bonds card should use the shared bond row;
 temperament and quirk get their icons beside the names.
 
 ### People (`menu/people.gd`)
@@ -408,7 +408,7 @@ temperament and quirk get their icons beside the names.
 1. **Kit** (section 1) and the new icons wired into `Widgets.ICONS`. Tests: `tests/screen_width_tests.gd`
    unchanged; a new `tests/widgets_tests.gd` builds each widget and checks names, sizes and
    that no label under 22 is created by the kit.
-2. **The four mockup patterns**: Warband roster row, Work tab, battle result, map encounter.
+2. **The four mockup patterns**: Army roster row, Work tab, battle result, map encounter.
    They are the four most-seen text-heavy pieces and prove the rules.
 3. **Costs out of labels, everywhere.** A grep for `%d s)`, `silver)`, `(%d`, `· %d silver`,
    `Regard)` in button text drives the list; each becomes a verb with a sub line. One commit per

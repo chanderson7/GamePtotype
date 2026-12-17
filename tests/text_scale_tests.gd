@@ -1,5 +1,5 @@
 ## Big text never pushes a screen wider than the phone. At the Settings text sizes 1.25
-## and 1.5, every screen the company commonly sees (the warband's tabs, the map and its
+## and 1.5, every screen the company commonly sees (the army's tabs, the map and its
 ## sheets, the town and the hall, the crown and the war council, a captain, a battle and
 ## its result) is opened in a phone-shaped window, and nothing may end past its right edge.
 extends SceneTree
@@ -163,13 +163,13 @@ func _company(scenes) -> void:
 	for i in 2:
 		if not gs.jobs_at(here).is_empty():
 			gs.accept_job(here, 0)
-	# Warband, every tab
+	# Army, every tab
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _arrive("main_menu.tscn")
 	for t in ["camp", "companies", "bonds", "deeds"]:
 		current_scene._on_tab(t)
 		for i in 6: await process_frame
-		_audit("warband/" + t)
+		_audit("army/" + t)
 	# Tabs grow with the text where their words fit, and wrap rather than trim.
 	var biggest := 0
 	var trimmed := 0
@@ -177,7 +177,7 @@ func _company(scenes) -> void:
 		biggest = maxi(biggest, (b as Button).get_theme_font_size("font_size"))
 		if (b as Button).text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING or (b as Button).size.y < 80.0:
 			trimmed += 1
-	check(biggest > roundi(22 * 1.15) and trimmed == 0, "warband tabs take the bigger text at %.2fx and never trim it" % scale)
+	check(biggest > roundi(22 * 1.15) and trimmed == 0, "army tabs take the bigger text at %.2fx and never trim it" % scale)
 	# Map: here sheet
 	change_scene_to_file("res://scenes/world_map.tscn")
 	await _arrive("world_map.tscn")

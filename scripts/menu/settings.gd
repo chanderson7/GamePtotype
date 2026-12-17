@@ -1,4 +1,4 @@
-## Device settings live outside the warband; returning never advances the campaign.
+## Device settings live outside the army; returning never advances the campaign.
 extends Control
 const Page = preload("res://scripts/ui/menu_page.gd")
 const Style = preload("res://scripts/ui/style.gd")

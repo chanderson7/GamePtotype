@@ -529,7 +529,7 @@ func _screens() -> void:
 		"on the road you talk by the company's fire")
 	check(talk.has_reply("home"), "and can send her home")
 	# The camp, and the People page.
-	scenes.warband_tab = "camp"
+	scenes.army_tab = "camp"
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _arrive("main_menu.tscn")
 	await process_frame

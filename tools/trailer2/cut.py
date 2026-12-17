@@ -7,7 +7,7 @@ The story, on the bars of score.py (a bar is two seconds):
 
     0:00  a charge in slow motion        "Every company has a captain."
     0:06  the blow, at full speed
-    0:08  the warband, a captain's page  "Every captain has a name."
+    0:08  the army, a captain's page  "Every captain has a name."
     0:12  two captains at the fire       "They remember every fight."
     0:16  one of them falls              "And any of them can fall."
     0:20  the die lands
@@ -617,7 +617,7 @@ def picture(t):
         ramp = (CHARGE_FULL - CHARGE_HIT) / 4.0
         src = CHARGE_HIT + u * 4.0 if u < ramp else CHARGE_FULL + (u - ramp)
         return wide("charge", src, u=1.0, push=(1.1, 1.1), shake=max(0.0, 1.0 - u / 0.5), t=t)
-    # ---- bars 5-6: the warband, then one captain's page
+    # ---- bars 5-6: the army, then one captain's page
     if t < bar(7):
         u = t - bar(5)
         if u < 2.0:

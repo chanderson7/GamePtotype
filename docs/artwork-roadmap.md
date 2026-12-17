@@ -16,8 +16,8 @@ These recur throughout a campaign and give existing decisions more visual contex
 
 | Order | Artwork package | First useful scope | Where the player sees it | Dependency |
 |---|---|---|---|---|
-| 1 | Captain portraits | 6 portrait prototypes, 2 per culture, plus one fallback | Warband, battle cards, bonds, fallen captains | Stable appearance IDs and crop rules |
-| 2 | Company camp | 1 reusable dusk scene and separate banner area | Warband header; cropped Home campaign card | Existing screens; no new camp mechanic |
+| 1 | Captain portraits | 6 portrait prototypes, 2 per culture, plus one fallback | Army, battle cards, bonds, fallen captains | Stable appearance IDs and crop rules |
+| 2 | Company camp | 1 reusable dusk scene and separate banner area | Army header; cropped Home campaign card | Existing screens; no new camp mechanic |
 | 3 | Battle silhouette pass | Infantry and cavalry pilot with ground shadows | Every battle | Actual sprite/footprint comparison |
 | 4 | Cultural destinations | Highcliff, Khalun and Kurogane exteriors | Settlement arrivals | Shared location catalog |
 | 5 | Marshal identity | 3 culture-specific army silhouettes and 3 state badges | Map markers and army sheet | Existing expedition state |
@@ -80,20 +80,20 @@ Promotion, troop-branch changes and equipment upgrades retain the face. Wounds u
 status badge or frame first, not a new painting for every injury. A successor gets a new
 identity; the fallen captain's appearance ID is copied into the memorial record before replacement.
 
-Reuse the same face in Warband, the battle selection card, bond introductions and the fallen
+Reuse the same face in Army, the battle selection card, bond introductions and the fallen
 list. Keep the troop-role icon beside it so a face does not replace tactical information.
 Do not attach these generic portraits to Edda, Farah or Kaede.
 
 **Done when:** a captain can be recognized between screens; reload and promotion preserve
 the face; the memorial keeps the deceased's portrait; missing assets fall back cleanly.
 
-## 4. A company camp that makes the warband feel like home
+## 4. A company camp that makes the army feel like home
 
 **First scene:** a low fire, a travel chest, folded blankets, a cooking pot, a few tents and
 an empty space for the company's banner. Use a quiet dusk palette with a brighter fire focal
 point. Keep specific faces out of the background so it never depicts a dead or absent captain.
 
-Use one 768×512 scene in the Warband header and a shallow crop on Home's campaign summary.
+Use one 768×512 scene in the Army header and a shallow crop on Home's campaign summary.
 Keep controls outside the illustration. The first version is static; add a subtle fire loop
 only after checking reduced motion and device cost.
 
@@ -284,7 +284,7 @@ asset set needs a readable missing-art fallback and a 150% text check on the sur
 ### Package A: faces and a place to return to
 
 Produce six captain busts, one fallback and one camp illustration. Implement stable appearance
-IDs, crop handling and portrait reuse in Warband/battle/bonds/memorial. Add the camp header.
+IDs, crop handling and portrait reuse in Army/battle/bonds/memorial. Add the camp header.
 Treat this as the recommended first artwork implementation request.
 
 Validate promotion, wounds, death/succession, old saves and reloads without changes to campaign
@@ -298,15 +298,15 @@ RNG or stats. Review face crops at 405×720 and 360×640. Expand the portrait po
 - Every captain now receives a deterministic `appearance_id` from captain ID and culture without
   consuming RNG. Old saves receive the same stable assignment on load; new memorial records retain
   the deceased captain ID and portrait.
-- Warband squad cards, bond rows, the rank-C introduction, battle cards and memorial entries reuse
-  the same face. Home and Warband reuse the company camp. Troop names and battle standards remain
+- Army squad cards, bond rows, the rank-C introduction, battle cards and memorial entries reuse
+  the same face. Home and Army reuse the company camp. Troop names and battle standards remain
   present for tactical identity.
 - The illustrations preference hides these decorative images and keeps functional text, controls,
   standards and unit-icon fallbacks.
 - The seven portraits plus camp occupy about 6.75 MiB as uncompressed RGBA/RGB textures, below the
   provisional 32 MiB additional story-art budget; target-device imported memory is still unmeasured.
 - Focused acceptance checks cover dimensions and alpha, old-save assignment, RNG isolation,
-  memorial continuity, bond portrait identity and menu presence. Home, Warband, bonds and battle
+  memorial continuity, bond portrait identity and menu presence. Home, Army, bonds and battle
   cards were rendered and inspected at 405×720 and 360×640 equivalents.
 
 ### Package B: readable forces and destinations

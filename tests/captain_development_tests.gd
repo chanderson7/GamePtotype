@@ -87,13 +87,13 @@ func test_specialization_assignment() -> void:
 	print("\n--- Specialization Selection & Assignment ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	var c: Dictionary = squad["captain"]
 	c["battles"] = 5
 
-	assert_true(not gs.has_specialization(Captains.SCOUT), "Warband initially has no Scout")
+	assert_true(not gs.has_specialization(Captains.SCOUT), "Army initially has no Scout")
 	var ok := gs.specialize_captain(int(c["id"]), Captains.SCOUT)
 	assert_true(ok, "Captain successfully specialized as Scout")
 	assert_eq(String(c["specialization"]), Captains.SCOUT, "Captain specialization set to Scout")
@@ -112,7 +112,7 @@ func test_scout_effects() -> void:
 	print("\n--- Scout Effects: Sighting & Ambush Risk ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	assert_eq(gs.sighting_distance_mult(), 1.0, "Base sighting distance multiplier is 1.0")
 
@@ -124,7 +124,7 @@ func test_quartermaster_effects() -> void:
 	print("\n--- Quartermaster Effects: Supplies & Spoils ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	# Without Quartermaster
 	gs.food = 500
@@ -140,7 +140,7 @@ func test_drillmaster_effects() -> void:
 	print("\n--- Drillmaster Effects: Combat XP & Dilution Mitigation ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	squad["xp"] = 100
@@ -151,7 +151,7 @@ func test_drillmaster_effects() -> void:
 	# Without Drillmaster: dilution keeps 50% XP
 	var gs_normal = GameStateScript.new()
 	gs_normal.persist = false
-	gs_normal.new_warband()
+	gs_normal.new_army()
 	var s_normal: Dictionary = gs_normal.army[0]
 	s_normal["xp"] = 100
 	s_normal["men"] = int(full * 0.5)
@@ -171,7 +171,7 @@ func test_champion_effects() -> void:
 	print("\n--- Champion Effects: Squad Damage & Strength ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var squad: Dictionary = gs.army[0]
 	var foe := [{"type": Troops.INFANTRY, "men": 10, "xp": 0}]
@@ -193,7 +193,7 @@ func test_save_load_specializations() -> void:
 	print("\n--- Save/Load Roundtrip: Captain Specializations ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	gs.army[0]["captain"]["specialization"] = Captains.DRILLMASTER
 	gs.army[1]["captain"]["specialization"] = Captains.QUARTERMASTER

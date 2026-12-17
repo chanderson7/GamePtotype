@@ -2,7 +2,7 @@
 ## the gathering that lays them to rest (the rite, the words, the epitaph, a candle, shared
 ## grief between those who loved them), the vow of vengeance in the journal, candles, saves;
 ## and the memorial at camp with its stones, the roll, each captain's page, and the ways in
-## (the Warband's Camp tab, the camp moment, the map's card, a fallen captain's profile).
+## (the Army's Camp tab, the camp moment, the map's card, a fallen captain's profile).
 extends SceneTree
 
 const Cultures = preload("res://scripts/data/cultures.gd")
@@ -192,8 +192,8 @@ func _init() -> void:
 		"laid to rest: their page, with what it did")
 
 	# ---- the ways in
-	# The Warband's Camp tab.
-	scenes.warband_tab = "camp"
+	# The Army's Camp tab.
+	scenes.army_tab = "camp"
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _arrive("main_menu.tscn")
 	var page = current_scene

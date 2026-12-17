@@ -28,7 +28,7 @@ const Taps = preload("res://tools/trailer/taps.gd")
 const SHOTS := {
 	"opening": {"kind": "opening", "time_scale": 0.55},
 	"home": {"kind": "home", "culture": "vardish", "hour": 7.0, "silver": 2400, "renown": 340},
-	"warband": {"kind": "scene", "scene": "res://scenes/main_menu.tscn", "culture": "vardish"},
+	"army": {"kind": "scene", "scene": "res://scenes/main_menu.tscn", "culture": "vardish"},
 	"map_fly": {"kind": "map", "culture": "vardish", "hour": 5.5, "speed": 2.0, "wait": true,
 		"cam": {"from": Vector2(260, 330), "to": Vector2(640, 760), "scale_from": 2.2, "scale_to": 1.5, "time": 14.0}},
 	"map_ride": {"kind": "map", "culture": "kharzani", "hour": 16.0, "to": "zeyra", "hud": true},
@@ -265,7 +265,7 @@ func _wedding() -> void:
 	await _open("wedding.tscn")
 
 
-## Your warband (with its captains) against a host of `foe`, on the shot's ground and hour.
+## Your army (with its captains) against a host of `foe`, on the shot's ground and hour.
 func _setup_battle() -> void:
 	var culture := String(cfg["culture"])
 	var foe := String(cfg["foe"])

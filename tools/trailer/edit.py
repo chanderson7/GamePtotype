@@ -57,7 +57,7 @@ EDL = [
     {"shot": "map_isles", "at": 2.0, "to": bar(8), "fade": (0.0, 0.3)},
     {"shot": "opening", "at": 0.3, "to": bar(10), "fade": (0.3, 0.0), "frame": (0, 600, 1080, 960)},
     {"shot": "home", "at": 1.0, "sfx": 0.35, "to": bar(12), "frame": (0, 0, 1080, 1420),
-     "cap": ("Raise a warband", "Captains, companies, silver and renown.", "left")},
+     "cap": ("Raise an army", "Captains, companies, silver and renown.", "left")},
     {"shot": "map_ride", "at": 1.5, "sfx": 0.35, "to": bar(14), "frame": (0, 140, 1080, 1780), "bg_y": 300,
      "cap": ("Ride the roads", "Bandits, raiders and rival lords.", "left")},
     {"shot": "talk_ravensford", "at": 5.2, "sfx": 0.35, "to": bar(15.67), "frame": (0, 0, 1080, 1500), "cap": LORDS},

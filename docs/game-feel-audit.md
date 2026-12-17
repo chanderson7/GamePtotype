@@ -16,7 +16,7 @@ death roll with its own pacing. Outside it, the kit is small and used unevenly:
 |---|---|
 | Screen changes | 0.15 s fade to black, 0.25 s back (`Scenes.go`) |
 | Sheets and cards | fade + a small back-eased grow, 0.22 s (`Style.ease_in`); used on map sheets, the town's info sheet, the battle result |
-| Silver and food tiles | count to the new number over 0.45 s with a brass flash (`Widgets.tick_to`), on the town and Warband pages only |
+| Silver and food tiles | count to the new number over 0.45 s with a brass flash (`Widgets.tick_to`), on the town and Army pages only |
 | Tab bars | the lit tab fades 0.6 → 1 over 0.16 s; the page under it rebuilds in one frame |
 | Toasts, letter banner | fade only |
 | Map | lanterns sway, the wedding ring pulses, parties walk with dust or wake, campfires flicker, lamps at night |
@@ -176,7 +176,7 @@ Other choices made while building:
 
 - **3.** After hiring, the new company lives on another tab, so it's the **Squads tab**
   that glows: where the company went. Floating numbers come from `Widgets.tick_to`,
-  so every silver- or food-changing tap on the town and Warband pages gets one without
+  so every silver- or food-changing tap on the town and Army pages gets one without
   wiring each action. Regard floats from any face built by `CourtUI` (it carries the
   lord's id) on the town and Crown pages.
 - **4.** The tab bar animates only when it's rebuilt within 1.5 s of its last build, so a
@@ -282,7 +282,7 @@ Checked by `_romance_moves` in `tests/game_feel_tests.gd`.
   (`Widgets.unfold`); unread dots beat once when you come to the tab (`Widgets.pulse`).
 - **Captain's page**: a new role is struck onto the page and told with their proud
   face; the living blink (`CaptainArt.blink_loop`).
-- **Warband**: the captains around the fire blink, and men back on their feet (or lost)
+- **Army**: the captains around the fire blink, and men back on their feet (or lost)
   since you last looked are counted in.
 
 **The battle.** The audit behind this pass found most of what the immersion roadmap

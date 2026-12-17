@@ -29,7 +29,7 @@ const KITE_RANGE := 120.0
 const KITE_STEP := 110.0
 
 
-## Seven squads with captains, the same mix the warband starts with, shuffled by seed.
+## Seven squads with captains, the same mix the army starts with, shuffled by seed.
 static func army(seed_value: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 7919
@@ -71,7 +71,7 @@ static func foe_army(seed_value: int, objective: String = "rout") -> Array:
 	return out
 
 
-## Seven trained squads of a culture, the warband's usual mix, each one of its tier-2
+## Seven trained squads of a culture, the army's usual mix, each one of its tier-2
 ## branches: both branches of a role where it fields two squads, one picked by seed where
 ## it fields one.
 static func culture_army(cult: String, seed_value: int) -> Array:
@@ -395,7 +395,7 @@ static func campaign(seed_value: int, days: int) -> Dictionary:
 				w.wait(4.0)
 		var day_before: int = int(w.hour / 24.0)
 		gs.advance(1.0)
-		if gs.map_notice.contains("left the warband"):
+		if gs.map_notice.contains("left the army"):
 			desertion_days += 1
 		if int(w.hour / 24.0) != day_before and gs.silver < 20:
 			broke_days += 1

@@ -296,7 +296,7 @@ func _campaign_card() -> PanelContainer:
 	names.size_flags_vertical = Control.SIZE_SHRINK_END
 	names.add_theme_constant_override("separation", 0)
 	who.add_child(names)
-	var nm := Style.label("Your %s warband" % info["people"], 38, Style.TEXT)
+	var nm := Style.label("Your %s army" % info["people"], 38, Style.TEXT)
 	var big: Font = Style.display_font()
 	if big != null:
 		nm.add_theme_font_override("font", big)
@@ -454,7 +454,7 @@ func _waiting() -> Array:
 	if not c.is_empty() and int(c.get("days_left", 0)) > 0 and WorldData.FACTIONS.has(String(c.get("realm", ""))):
 		var realm := String(WorldData.FACTIONS[c["realm"]]["name"])
 		rows.append(_wait_row("WaitContract", "keep", Color("22385e"), Color("bfe0ff"), "Contract with %s" % realm,
-			"%s left · +%d silver a day" % [Style.time_short(int(c["days_left"]) * 24.0), int(c.get("daily_pay", 0))], _open_warband.bind("deeds")))
+			"%s left · +%d silver a day" % [Style.time_short(int(c["days_left"]) * 24.0), int(c.get("daily_pay", 0))], _open_army.bind("deeds")))
 	var hurt := ""
 	var hurt_sub := ""
 	var men := 0
@@ -469,12 +469,12 @@ func _waiting() -> Array:
 		hurt = "%d men are wounded" % men
 		hurt_sub = "healing in camp"
 	if hurt != "":
-		rows.append(_wait_row("WaitWounded", "wounded", Color("3a1d1d"), Color("ffb3a0"), hurt, hurt_sub, _open_warband.bind("companies")))
+		rows.append(_wait_row("WaitWounded", "wounded", Color("3a1d1d"), Color("ffb3a0"), hurt, hurt_sub, _open_army.bind("companies")))
 	return rows
 
 
-func _open_warband(tab: String) -> void:
-	Scenes.warband_tab = tab
+func _open_army(tab: String) -> void:
+	Scenes.army_tab = tab
 	Scenes.go("res://scenes/main_menu.tscn")
 
 
@@ -585,7 +585,7 @@ func _build_first_time(col: VBoxContainer) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 40
 	col.add_child(gap)
-	var lead := Style.label("Build a warband. Lead the battle.\nMake your name.", Style.BODY, Color("d9dcea"))
+	var lead := Style.label("Build an army. Lead the battle.\nMake your name.", Style.BODY, Color("d9dcea"))
 	lead.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(lead)
 	# New here: the lessons first, where they can't be missed.
@@ -605,7 +605,7 @@ func _build_first_time(col: VBoxContainer) -> void:
 	learn_button.icon = Widgets.icon("book")
 	lv.add_child(learn_button)
 	col.add_child(learn)
-	var hd := Widgets.section("Begin your warband")
+	var hd := Widgets.section("Begin your army")
 	hd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(hd)
 	# The same card New campaign shows, tappable as a whole to pick it.

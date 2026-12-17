@@ -1,7 +1,7 @@
 # The fallen: a memorial at camp
 
 A captain who dies today gets: a card on the map (their face at the fire, eyes shut), a
-camp moment ("An empty place") whose Remember button only scrolls the Warband page, and a
+camp moment ("An empty place") whose Remember button only scrolls the Army page, and a
 row in a list on the Camp tab. They deserve a place. This plan gives the company one: a
 rise at the edge of camp where each of the fallen has a stone, a roll of their names, a
 page for each, and a short gathering when someone is laid to rest.
@@ -127,7 +127,7 @@ step; Reduced motion shows each step still.
 
 ## The ways in
 
-- **Warband, Camp tab**: "The fallen" becomes a strip showing the hill small, the count and
+- **Army, Camp tab**: "The fallen" becomes a strip showing the hill small, the count and
   the 3 newest, with **Visit the memorial**.
 - **The camp moment** "An empty place": Remember opens the memorial on that captain's
   gathering.
@@ -175,7 +175,7 @@ Each is one commit with its tests, in this order.
 6. **The ways in**: the Camp tab strip, the camp moment, the map card's button, the victory
    faces, the profile button. *Check:* each opens the right place and Back returns to where
    it came from.
-7. **Tests**: `tests/memorial_tests.gd` with all of the above; the Warband tests still find
+7. **Tests**: `tests/memorial_tests.gd` with all of the above; the Army tests still find
    `FallenCard`.
 
 ## Not in this plan

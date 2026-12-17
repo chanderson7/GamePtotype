@@ -1,7 +1,7 @@
 # shot             seconds  shape      (recorded by tools/trailer/record_all.sh)
 opening            8        portrait
 home               6        portrait
-warband            6        portrait
+army            6        portrait
 map_fly            14       landscape
 map_isles          12       landscape
 map_ride           8        portrait

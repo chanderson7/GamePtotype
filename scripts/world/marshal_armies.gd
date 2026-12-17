@@ -331,7 +331,7 @@ static func _ordered(lord: Dictionary) -> bool:
 	return lord.get("order") is Dictionary and not (lord["order"] as Dictionary).is_empty()
 
 
-## Strong enough to ride: most of his warband, or rallied by your speech at table.
+## Strong enough to ride: most of his army, or rallied by your speech at table.
 static func _strong_enough(w, lord: Dictionary, p) -> bool:
 	return w.men_of(p.army) >= int(lord["full"]) * Lords.ARMY_READY_SHARE or float(lord.get("rallied_until", 0.0)) > w.hour
 

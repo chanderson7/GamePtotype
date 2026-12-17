@@ -1,4 +1,4 @@
-## The campaign: the player's warband, carried between battles, and the world map it
+## The campaign: the player's army, carried between battles, and the world map it
 ## travels. Saved on the device after every change that matters.
 ##
 ## Every squad is led by a named captain. Captains who fall in battle roll for their
@@ -192,17 +192,17 @@ var _next_captain := 1
 func _ready() -> void:
 	rng.randomize()
 	if not load_game():
-		new_warband()
+		new_army()
 
 
-## Start over: a fresh warband of `culture_id` standing at its capital, in a new world.
+## Start over: a fresh army of `culture_id` standing at its capital, in a new world.
 ## Another campaign: what pages last showed of the old one (to show what changed since)
 ## is forgotten, so nothing is seen to change that didn't.
 func _forget_seen() -> void:
 	var scenes := get_node_or_null("/root/Scenes")
 	if scenes != null and "people_seen" in scenes:
 		scenes.people_seen = {}
-		scenes.warband_men_seen = -1
+		scenes.army_men_seen = -1
 
 
 func new_campaign(culture_id: String) -> void:
@@ -219,7 +219,7 @@ func new_campaign(culture_id: String) -> void:
 	muster = {}
 	banners = {}
 	invites_seen = []
-	new_warband()
+	new_army()
 	world = WorldSim.new()
 	world.setup(rng.randi(), culture)
 	load_problem = ""
@@ -234,7 +234,7 @@ func has_campaign() -> bool:
 	return world != null
 
 
-func new_warband() -> void:
+func new_army() -> void:
 	army = []
 	fallen = []
 	battles = 0
@@ -591,7 +591,7 @@ func complete_job(job_id: String) -> Dictionary:
 		done["text"] = String(done["text"]) + "\n" + lord_line
 	_contract_card(done)
 	if world != null:
-		world.emit_event({"type": "job_completed", "company": "Your warband", "title": title, "at": world.here()})
+		world.emit_event({"type": "job_completed", "company": "Your army", "title": title, "at": world.here()})
 
 	save_game()
 	return {"ok": true, "reward_silver": r_silver, "reward_renown": r_renown}
@@ -1992,7 +1992,7 @@ func swear_check(lord_id: int) -> Dictionary:
 
 
 ## A captive lord swears to the crown: they serve it from a crown castle (or its seat),
-## and raise their warband again from the crown treasury.
+## and raise their army again from the crown treasury.
 func swear_lord_to_crown(lord_id: int) -> bool:
 	if not swear_check(lord_id)["ok"]:
 		return false
@@ -3007,7 +3007,7 @@ func raid_defenders(id: String) -> Array:
 
 ## Whether the company can raid the village `id` now: {ok, reason, men, stand}. `stand`
 ## says whether its defenders fight: always when soldiers are stationed there, otherwise
-## unless your warband outnumbers them RAID_SCATTER_RATIO to one.
+## unless your army outnumbers them RAID_SCATTER_RATIO to one.
 func raid_check(id: String) -> Dictionary:
 	var out := {"ok": false, "reason": "", "men": 0, "stand": false}
 	if world == null or not WorldData.SETTLEMENTS.has(id):
@@ -3050,7 +3050,7 @@ func raid_village(id: String) -> Dictionary:
 		return {}
 	var got := _pillage(id)
 	var place: String = WorldData.settlement(id)["name"]
-	_note("The militia of %s scatter before your warband. %s" % [place, String(got["text"])], got["card"])
+	_note("The militia of %s scatter before your army. %s" % [place, String(got["text"])], got["card"])
 	save_game()
 	return got
 
@@ -3376,7 +3376,7 @@ func accept_fealty_and_fief(settlement_id: String, realm: String) -> bool:
 		], _card_merge(_card_merge(_place_art(settlement_id, realm), _lord_art(_ruler(realm), "proud")), {"kind": "fealty", "title": "Sworn to %s" % r_name, "big": true, "tone": "gold", "banners": [realm], "aside": "%s of %s" % [title, s_name]}))
 		world.emit_event({
 			"type": "fief_granted",
-			"company": "Your warband",
+			"company": "Your army",
 			"settlement": settlement_id,
 			"realm": realm,
 		})
@@ -3498,7 +3498,7 @@ func stationed_wages() -> int:
 	return int(ceil(total * STATIONED_WAGE_SHARE))
 
 
-## A squad comes back to the warband: no longer the garrison's, and its captain read
+## A squad comes back to the army: no longer the garrison's, and its captain read
 ## back in full.
 func _unstation(sq: Dictionary) -> void:
 	sq.erase("stationed_by_company")
@@ -3548,7 +3548,7 @@ func withdraw_squad_from_fief(garrison_index: int) -> bool:
 	g.remove_at(garrison_index)
 	_unstation(squad)
 	army.append(squad)
-	_note("Withdrew %s from the garrison into the active warband." % String(squad.get("name", "Squad")), {"kind": "ledger", "row": "company"})
+	_note("Withdrew %s from the garrison into the active army." % String(squad.get("name", "Squad")), {"kind": "ledger", "row": "company"})
 	save_game()
 	return true
 
@@ -3615,7 +3615,7 @@ func exchange_fief(castle_id: String) -> bool:
 	var title := Fiefs.title_for(String(WorldData.FACTIONS[realm]["culture"]))
 	_note("%s grants you %s for %s. You are its %s now; the village and its buildings go back to the realm." % [
 		WorldData.FACTIONS[realm]["name"], WorldData.settlement(castle_id)["name"], WorldData.settlement(old)["name"], title.to_lower()], _card_merge(_place_art(castle_id, realm), {"kind": "fealty", "title": "%s is yours" % WorldData.settlement(castle_id)["name"], "big": true, "tone": "gold", "banners": [realm], "aside": title}))
-	world.emit_event({"type": "fief_granted", "company": "Your warband", "settlement": castle_id, "realm": realm})
+	world.emit_event({"type": "fief_granted", "company": "Your army", "settlement": castle_id, "realm": realm})
 	save_game()
 	return true
 
@@ -3664,7 +3664,7 @@ func _on_fief_transferred(id: String, realm: String, was: String) -> void:
 		fief_garrison()
 		_note("Catastrophe! Your fief of %s has fallen to the %s!%s" % [s_name, captor_name,
 			(" The %d squad%s you stationed there are lost with it." % [gone, "" if gone == 1 else "s"]) if gone > 0 else ""], _card_merge(_place_art(id, realm, was), {"kind": "fief_lost", "title": "%s has fallen" % s_name, "big": true, "tone": "bad"}))
-		world.emit_event({"type": "fief_lost", "company": "Your warband", "settlement": id, "by": captor_name})
+		world.emit_event({"type": "fief_lost", "company": "Your army", "settlement": id, "by": captor_name})
 	elif bool(player_fief.get("lost", false)):
 		player_fief["lost"] = false
 		_note("Rejoice! Your fief of %s has been liberated and returned to your governance!" % s_name, _card_merge(_place_art(id, realm, was), {"kind": "fief_freed", "title": "%s is free" % s_name, "big": true, "tone": "good"}))
@@ -3695,12 +3695,12 @@ func squad_cap() -> int:
 
 
 ## Fresh men and drill masters are found in towns. Before a campaign starts there's no
-## map, and the warband can always refill.
+## map, and the army can always refill.
 func in_town() -> bool:
 	return world == null or world.player_in_town()
 
 
-## Silver a day for the whole warband.
+## Silver a day for the whole army.
 func daily_wages() -> int:
 	var total := 0.0
 	for s in army:
@@ -3708,7 +3708,7 @@ func daily_wages() -> int:
 	return int(ceil(total))
 
 
-## Silver the purse pays out tomorrow: the warband's wages, plus whatever of the half wages
+## Silver the purse pays out tomorrow: the army's wages, plus whatever of the half wages
 ## of companies left in garrisons the fief's own silver won't cover. What every forecast
 ## of the purse uses.
 func daily_outgoings() -> int:
@@ -3751,7 +3751,7 @@ func short_of_silver() -> bool:
 ## A step aimed at a bandit band has the action "band" and the band's id as "party".
 func recommendation() -> Dictionary:
 	if world == null:
-		return {"title": "Form your warband", "body": "Choose a people and begin a campaign.", "action": "home", "place": ""}
+		return {"title": "Form your army", "body": "Choose a people and begin a campaign.", "action": "home", "place": ""}
 	if food_days() < 2 and silver >= day_of_food_cost():
 		var village := _nearest_settlement([WorldData.VILLAGE])
 		return {"title": "Buy provisions", "body": "Only %d days of food remain. Villages sell the cheapest supplies." % food_days(),
@@ -3811,7 +3811,7 @@ func recommendation() -> Dictionary:
 	var close_bond := _closest_bond_goal()
 	if not close_bond.is_empty():
 		return {"title": "A bond is taking shape", "body": "%s are %.1f points from rank %s. Fighting beside one another strengthens it." % [
-			close_bond["pair"], close_bond["remaining"], close_bond["rank"]], "action": "warband", "place": ""}
+			close_bond["pair"], close_bond["remaining"], close_bond["rank"]], "action": "army", "place": ""}
 	# Before the first fight, the first fight: the nearest band, by name.
 	if battles == 0:
 		var first_band = _band_to_hunt(false)
@@ -4309,7 +4309,7 @@ func _upkeep() -> void:
 			var r_name: String = WorldData.FACTIONS[realm]["name"] if WorldData.FACTIONS.has(realm) else realm
 			_note("Your mercenary contract with %s has concluded in good standing." % r_name, {"kind": "contract", "title": "Contract served", "tone": "good", "banners": [realm], "tiles": [["bond", 10, " " + r_name]]})
 			if world != null:
-				world.emit_event({"type": "contract_ended", "company": "Your warband", "realm": realm})
+				world.emit_event({"type": "contract_ended", "company": "Your army", "realm": realm})
 	var food_needed := head
 	if has_specialization(Captains.QUARTERMASTER):
 		food_needed = maxi(1, int(ceil(head * 0.8)))
@@ -4347,7 +4347,7 @@ func _upkeep() -> void:
 		fix += "Buy food in any settlement. "
 	if unpaid > 0.0:
 		fix += "Earn silver to pay the rest: take a contract from a town's notice board (Work), or win bounties and spoils."
-	var message := "End of day %d: %d men left the warband, %s. %s" % [_paid_day, left, why, fix.strip_edges()]
+	var message := "End of day %d: %d men left the army, %s. %s" % [_paid_day, left, why, fix.strip_edges()]
 	desertion_warning = message if desertion_warning == "" else desertion_warning + "\n" + message
 	_note(message)
 
@@ -4613,7 +4613,7 @@ func sign_contract(realm: String) -> void:
 		CONTRACT_DAYS, WorldData.FACTIONS[realm]["name"], daily
 	], _card_merge(_lord_art(_ruler(realm), "proud"), {"kind": "contract", "title": "In the pay of %s" % WorldData.FACTIONS[realm]["name"], "tone": "gold", "banners": [realm], "tiles": [["silver", daily, " a day"]], "aside": "%d days" % CONTRACT_DAYS}))
 	if world != null:
-		world.emit_event({"type": "contract_signed", "company": "Your warband", "realm": realm})
+		world.emit_event({"type": "contract_signed", "company": "Your army", "realm": realm})
 	save_game()
 
 
@@ -5578,7 +5578,7 @@ func apply_result(result: Dictionary) -> void:
 		c["kills"] = int(c["kills"]) + int(cr.get("kills", 0))
 		if not could_promote and Captains.can_specialize(c) and (String(cr["fate"]) != "killed" or casual_mode):
 			_ribbon("%s is ready for a role" % String(c.get("first", c.get("name", "A captain"))),
-				"Choose it on the Warband page.", "level", "promotion")
+				"Choose it on the Army page.", "level", "promotion")
 		match String(cr["fate"]):
 			"wounded":
 				c["wounded"] = Captains.WOUND_BATTLES
@@ -5708,25 +5708,25 @@ func apply_result(result: Dictionary) -> void:
 							lord_outcome["vengeance"] = "%s is avenged." % (l_cap_name if l_cap_name != "" else "Your captain")
 						else:
 							_note(avenged)
-						world.emit_event({"type": "grudge_avenged", "company": "Your warband", "lord": elord_name})
+						world.emit_event({"type": "grudge_avenged", "company": "Your army", "lord": elord_name})
 					if result.get("lord_killed", false):
-						var heir: Dictionary = world.kill_lord(enemy_lid, "Player Warband")
+						var heir: Dictionary = world.kill_lord(enemy_lid, "Player Army")
 						if told:
 							lord_outcome["fate"] = "slain"
 							lord_outcome["heir"] = String(heir.get("name", ""))
 						else:
 							_note("%s fell mortally wounded on the field! An heir, %s, takes up their seat." % [elord_name, heir.get("name", "kin")])
-						world.emit_event({"type": "lord_slain", "lord": elord_name, "by": "Your warband"})
+						world.emit_event({"type": "lord_slain", "lord": elord_name, "by": "Your army"})
 					elif result.get("lord_captured", false):
 						world.capture_lord(enemy_lid, "player")
 						if told:
 							lord_outcome["fate"] = "captured"
 						else:
 							_note("%s was taken prisoner and travels in chains with your baggage." % elord_name)
-						world.emit_event({"type": "lord_captured", "lord": elord_name, "captor": "Your warband"})
+						world.emit_event({"type": "lord_captured", "lord": elord_name, "captor": "Your army"})
 					elif not told:
 						_note("%s cut through the rout and escaped into the hills." % elord_name)
-						world.emit_event({"type": "player_victory", "company": "Your warband", "enemy": elord_name, "at": world.here()})
+						world.emit_event({"type": "player_victory", "company": "Your army", "enemy": elord_name, "at": world.here()})
 			elif obj == "chief":
 				if result.get("chief_killed", false):
 					got["silver"] = int(got["silver"]) * 2
@@ -5765,7 +5765,7 @@ func apply_result(result: Dictionary) -> void:
 			if total_men() > 0:
 				_note("%s beat you. %s The survivors regroup at %s, half a day later." % [band, how, home], _card_merge(_place_art(world.here()), {"kind": "beaten", "title": "%s beat you" % band, "tone": "bad", "aside": "you regroup at %s" % home}))
 			else:
-				_note("%s cut down your whole warband." % band)
+				_note("%s cut down your whole army." % band)
 		if result.get("won", false):
 			match obj:
 				"village":
@@ -5811,7 +5811,7 @@ func apply_result(result: Dictionary) -> void:
 		map_notice_passing = shown
 
 
-## The warband left the field before the fight: back the way it came with a little
+## The army left the field before the fight: back the way it came with a little
 ## grace, as the map's Withdraw does, paying for any day that ended on the way.
 func _ride_away_before_fight() -> void:
 	var foe := String(pending_battle.get("name", "the enemy"))
@@ -6049,7 +6049,7 @@ func accept_lord_ransom(lord_id: int) -> bool:
 		_note("%s was ransomed back to %s, whose treasury could raise only %d of the %d silver asked." % [lname, realm_name, paid, amount], _card_merge(_lord_art(l, "grim"), {"kind": "ransom", "title": "%s goes home" % LordTalk.short_name(l), "tone": "gold", "banners": [realm], "tiles": [["silver", paid]]}))
 	else:
 		_note("%s was ransomed back to %s for %d silver." % [lname, realm_name, paid], _card_merge(_lord_art(l, "grim"), {"kind": "ransom", "title": "%s goes home" % LordTalk.short_name(l), "tone": "gold", "banners": [realm], "tiles": [["silver", paid]]}))
-	world.emit_event({"type": "ransom_paid", "lord": l["name"], "from": "Your warband", "amount": paid})
+	world.emit_event({"type": "ransom_paid", "lord": l["name"], "from": "Your army", "amount": paid})
 	save_game()
 	return true
 
@@ -6346,7 +6346,7 @@ func from_dict(data: Dictionary) -> bool:
 		_next_id = maxi(_next_id, int(s["id"]) + 1)
 		if s["captain"] != null:
 			_next_captain = maxi(_next_captain, int(s["captain"]["id"]) + 1)
-	# Warbands saved before captains existed get one per squad.
+	# Armies saved before captains existed get one per squad.
 	for s in army:
 		if s["captain"] == null and int(s["men"]) > 0:
 			s["captain"] = _new_captain(s["type"])
@@ -6360,7 +6360,7 @@ func from_dict(data: Dictionary) -> bool:
 	_clean_bond_state()
 	desertion_warning = String(data.get("desertion_warning", ""))
 	lord_outcome = data.get("lord_outcome", {}) if typeof(data.get("lord_outcome")) == TYPE_DICTIONARY else {}
-	# And those saved before they needed feeding start with a new warband's rations.
+	# And those saved before they needed feeding start with a new army's rations.
 	if food < 0:
 		food = Economy.START_FOOD_DAYS * total_men()
 	return true

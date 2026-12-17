@@ -57,12 +57,12 @@ var memorial_gather := false
 var active_captain_id := -1
 var active_bond_a_id := -1
 var active_bond_b_id := -1
-var warband_scroll := 0
-## The men the Warband page last counted (-1: not yet looked), so a change since is seen.
-var warband_men_seen := -1
-var warband_sort := 0
-## The Warband tab last open.
-var warband_tab := "camp"
+var army_scroll := 0
+## The men the Army page last counted (-1: not yet looked), so a change since is seen.
+var army_men_seen := -1
+var army_sort := 0
+## The Army tab last open.
+var army_tab := "camp"
 var settlement_scroll := 0
 var settlement_place := ""
 ## Set only by the map's Enter action, so returning from a conversation does not replay

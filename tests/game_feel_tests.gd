@@ -536,14 +536,14 @@ func _pages_show_change() -> void:
 	scenes.ribbons.clear()
 	if scenes._ribbon != null:
 		scenes._dismiss_ribbon(scenes._ribbon)
-	# The Warband page counts men in.
+	# The Army page counts men in.
 	var men: int = gs.total_men()
-	scenes.warband_men_seen = men - 3
+	scenes.army_men_seen = men - 3
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await _arrive("main_menu.tscn")
 	var tile := current_scene.find_child("Tile_men", true, false)
 	await _wait(0.9)
-	check(tile != null and (tile.find_child("Value", true, false) as Label).text == str(men) and scenes.warband_men_seen == men, "men back on their feet are counted in on the Warband page")
+	check(tile != null and (tile.find_child("Value", true, false) as Label).text == str(men) and scenes.army_men_seen == men, "men back on their feet are counted in on the Army page")
 	check(current_scene.find_child("CampTableau", true, false) != null, "with the captains around the fire")
 	# A letter unfolds when it's opened.
 	var social = gs.world.social

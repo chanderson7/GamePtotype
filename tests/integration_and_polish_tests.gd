@@ -70,7 +70,7 @@ func test_chronicle_capacity_and_types() -> void:
 	assert_eq(w.activity_log[0]["category"], "siege", "Settlement capture categorized as 'siege'")
 
 	# Lord capture & ransom
-	w.emit_event({"type": "lord_captured", "lord": "Lord Maren", "captor": "Your warband"})
+	w.emit_event({"type": "lord_captured", "lord": "Lord Maren", "captor": "Your army"})
 	assert_eq(w.activity_log[0]["category"], "battle", "Lord capture categorized as 'battle'")
 
 	w.emit_event({"type": "ransom_paid", "lord": "Lord Maren", "amount": 350})
@@ -105,7 +105,7 @@ func test_chronicle_categories_and_filtering() -> void:
 		elif kind == "fight":
 			w.emit_event({"type": "fight", "winner": "Lord Alden", "loser": "Lord Maren", "at": "highcliff"})
 		else:
-			w.emit_event({"type": "grudge_avenged", "company": "Player Warband", "lord": "Lord Maren"})
+			w.emit_event({"type": "grudge_avenged", "company": "Player Army", "lord": "Lord Maren"})
 
 	assert_eq(w.activity_log.size(), 30, "Activity log enforces maximum capacity of 30 entries")
 

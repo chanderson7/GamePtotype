@@ -80,7 +80,7 @@ func _exit_tree() -> void:
 
 
 func _back_text() -> String:
-	return "Back to Warband" if Scenes.bond_conversation_return.ends_with("main_menu.tscn") else "Continue"
+	return "Back to Army" if Scenes.bond_conversation_return.ends_with("main_menu.tscn") else "Continue"
 
 
 ## The talk at `rank`, then the way on: their next talk if one waits, or back.

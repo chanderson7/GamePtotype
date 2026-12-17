@@ -117,9 +117,9 @@ func _init() -> void:
 	await process_frame
 	check(_button(map, "Save game") != null and _button(map, "Revert") != null and _find(map, "LastSave") != null,
 		"the campaign menu has Save game, Revert and the last save")
-	check(_find(map, "MenuNextStep") != null and _find(map, "Menu_Warband") != null and _find(map, "Menu_Journal") != null
+	check(_find(map, "MenuNextStep") != null and _find(map, "Menu_Army") != null and _find(map, "Menu_Journal") != null
 		and _find(map, "Menu_People") != null and _find(map, "Menu_War") != null and _find(map, "CloseMenu") != null,
-		"and big cards for Next step, Warband, Journal, People and War, with an ✕ to close")
+		"and big cards for Next step, Army, Journal, People and War, with an ✕ to close")
 	(_find(map, "CloseMenu") as Button).pressed.emit()
 	check(map._sheet == "", "the ✕ closes it")
 	var title = await _open("res://scenes/title.tscn")

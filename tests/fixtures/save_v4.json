@@ -255,7 +255,7 @@
 				"id": 1,
 				"is_chief_band": false,
 				"kind": "player",
-				"name": "Your warband",
+				"name": "Your army",
 				"next": "zeyra",
 				"node": "khalun",
 				"path": [],

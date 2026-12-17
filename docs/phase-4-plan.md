@@ -1,6 +1,6 @@
 # Phase 4: A living world
 
-The Three Realms stop waiting for you. Lords of the three realms ride the roads with warbands
+The Three Realms stop waiting for you. Lords of the three realms ride the roads with armies
 of their own, hunt bandits, raid each other's villages, gather into armies and besiege
 castles and towns, which change hands. Realms go to war and make peace without you. You can
 stay a free company hunting bandits, or sign on as a mercenary with any realm, fight its
@@ -17,7 +17,7 @@ and their fights are fought on Phase 3's ground with its objectives.
 | 4.2 | Lords on the map | ~2.5 weeks | **Done** |
 | 4.3 | Armies, sieges, and settlements that change hands | ~2 weeks | Garrisons and armies done; sieges next |
 | 4.4 | War and peace | ~1 week | |
-| 4.5 | You in the war: lord encounters, contracts, battles bigger than your warband | ~2 weeks | |
+| 4.5 | You in the war: lord encounters, contracts, battles bigger than your army | ~2 weeks | |
 | 4.6 | Prisoners, ransom, and lords who remember | ~1 week | |
 | 4.7 | Integration and polish | ~1 week | |
 
@@ -58,7 +58,7 @@ still in their capital.
 | Lords stay in the field and solvent | At any time at least 60% of free lords are out with a party; no lord's purse stays below zero more than 7 days running |
 | Speed | Five world years run headless in ≤ 30 s on a desktop; a world hour with every party moving costs ≤ 2 ms |
 | The mercenary life pays | A scripted mercenary (`Plans.campaign` with a contract plan) lasts 60 days above 50 men, never goes broke more than 3 days, and earns at least as much silver and renown as today's bandit hunter |
-| Battles bigger than your warband hold up | A battle of three lords a side (up to 30 squads a side over the fight, at most 12 a side on the field) runs ≤ 2× today's sim step per man, and finishes inside the time limit |
+| Battles bigger than your army hold up | A battle of three lords a side (up to 30 squads a side over the fight, at most 12 a side on the field) runs ≤ 2× today's sim step per man, and finishes inside the time limit |
 | Send in matches battles with lords and allies | Same winner as the full battle ≥ 85% |
 | Sieges reward strength, not luck | An army with twice a garrison's strength takes the place ≥ 80% of the time; one with less than its strength ≤ 20% |
 | Phase 3's gates still pass | Balance, fairness, cultures, objectives, branches, 30-day campaigns, performance |
@@ -77,7 +77,7 @@ world event (`captured`, `war`, `peace`). `WorldData` keeps only the starting st
 The map has 21 settlements: per realm a town, two castles and four villages (Marchgate
 guards the land bridge; Qasr Hamra and Kitayama are the new eastern and northern castles),
 every village bound to a castle or town. A realm with no villages left raises no bandits,
-and your warband regroups at your people's capital wherever it now is. Saves are version
+and your army regroups at your people's capital wherever it now is. Saves are version
 5; `tests/fixtures/save_v4.json`, made by the game before this change, loads into the
 starting owners and wars. Settlements are drawn by their own people and fly their holder's
 colors.
@@ -131,7 +131,7 @@ a single siege deciding everything. Each realm gains one castle and two villages
 
 **As built:** `scripts/data/lords.gd` holds the tunables. Each realm has its ruler (at its
 capital) and four lords; two hold its castles, the others ride out from the capital. Lords
-are `LORD` parties with warbands of 5–9 squads by renown, more of them trained as it grows.
+are `LORD` parties with armies of 5–9 squads by renown, more of them trained as it grows.
 Every three hours a lord weighs, by his bearing: going home when under half strength,
 defending a village of his realm that an enemy lord is burning, driving off bandits raiding
 one of his villages, raiding an enemy village (6 hours; then it burns for 7 days, paying
@@ -147,11 +147,11 @@ Changed from the plan, and why:
   In a year no lord goes broke, and lords are out of their seats about 80% of the time.
 - **Lords drive bandits off instead of destroying them,** and only bandits raiding their
   own villages. Lords who fought every band they met beat about 570 bands a year and left
-  your warband nothing to hunt; the scripted campaigns lost half their warbands.
+  your army nothing to hunt; the scripted campaigns lost half their armies.
 - **Two bandit bands roam each realm,** and the scripted campaign withdraws from fights its
   scouts say it would lose and rides only for bands it can beat, as a player reading the
   encounter would. The bigger map of 4.1 spread one band a realm too thin: about 14 fights
-  a month instead of 21, and warbands went broke.
+  a month instead of 21, and armies went broke.
 - A world hour costs about 0.6–1.3 ms with every lord riding (gate: 2 ms). Travel times
   between places are worked out once, and meetings are checked with each party's place
   worked out once per tick.
@@ -160,7 +160,7 @@ Changed from the plan, and why:
 
 ### What the player gets
 
-Four lords to a realm, plus its ruler, each riding with a warband of 5–10 squads under
+Four lords to a realm, plus its ruler, each riding with an army of 5–10 squads under
 captains of their culture. You see them on the map under their realm's banner, tap one to
 see who he is, how strong he is and what he's doing ("riding to relieve Ravensford").
 
@@ -170,7 +170,7 @@ see who he is, how strong he is and what he's doing ("riding to relieve Ravensfo
   names), and a **bearing** that steers the AI: *Daring* (attacks at worse odds), *Cautious*
   (keeps to his own lands), *Honorable* (releases prisoners, keeps truces), *Cruel* (raids
   villages often, asks high ransoms).
-- Tunables: warband size by renown, wages paid from the lord's purse, income from his fiefs.
+- Tunables: army size by renown, wages paid from the lord's purse, income from his fiefs.
 
 ### State in the world sim
 
@@ -191,12 +191,12 @@ his bearing and his realm's needs weighting it:
 | Raid an enemy village | At war, the village is near and lightly held |
 | Defend a threatened settlement | One of his realm's places is raided or besieged nearby |
 | Join the marshal's army | Called (4.3) |
-| Go home to refill | His warband is under half strength, or his purse is low |
+| Go home to refill | His army is under half strength, or his purse is low |
 
 - Movement uses the existing roads and `path()`; lords may take sea lanes (the Ryumon have
   to).
 - Lords meeting hostile parties on the road fight them, settled by `AutoResolve.resolve`;
-  the loser regroups at home, as your warband does today.
+  the loser regroups at home, as your army does today.
 - **Raids use Phase 3's village objective.** A lord raiding a village you're defending, or
   one of your employer's villages you ride to, is a village battle; a lord raiding while
   you're nowhere near burns it by auto-resolve, and a burned village pays no tax for a
@@ -281,7 +281,7 @@ validate this slice.
     up to `GARRISON_START_SHARE` (50% of cap, max 40% of survivors), deducting evenly across
     contributing members without creating or deleting duplicate soldiers.
 - **Village militia:** Each village maintains a 15-man local defensive militia (spears and bows of
-  its culture). Unattended raids against full warbands take light skirmish casualties; depleted
+  its culture). Unattended raids against full armies take light skirmish casualties; depleted
   raiders are repulsed by the militia.
 - **Performance:** Optimized party indexing (`_parties_by_id`, `_bands`, `_lord_parties`) and road
   lengths cache achieve $5.5$ ms per simulated hour across 365-day unattended runs. Lords maintain
@@ -379,7 +379,7 @@ New tunables in `scripts/data/politics.gd`; the rules run once a world day.
 
 - In a castle or town of a realm at war, with enough renown, the settlement screen offers
   **"Offer your sword"**: a contract for 30 days at so much a day, scaled by your renown
-  and your warband's strength. Any culture can serve any realm (decision 1).
+  and your army's strength. Any culture can serve any realm (decision 1).
 - Under contract you are at war with your employer's enemies, its lords treat you as an
   ally, and it pays a bonus for every enemy lord you capture. Breaking a contract early
   costs relation; renewing it is offered when it ends.
@@ -396,7 +396,7 @@ New tunables in `scripts/data/politics.gd`; the rules run once a world day.
 
 - Under contract you can **follow the marshal's army**: your party moves with it, and its
   battles include you.
-- **Battles bigger than your warband:** the battle sim keeps at most 12 squads a side on
+- **Battles bigger than your army:** the battle sim keeps at most 12 squads a side on
   the field; the rest wait and march in from their side's edge as squads break (Phase 3's
   `add_reinforcements`). Allied lords' squads fight on your side under a `Commander`, drawn
   with an ally's trim and not selectable; their losses go back to their lords. The battle
@@ -407,7 +407,7 @@ New tunables in `scripts/data/politics.gd`; the rules run once a world day.
 ### Spoils
 
 - Beating a lord pays more than a band: his purse's share, more renown, and the chance to
-  take him prisoner (4.6). Your employer's daily pay and capture bonus are on the Warband
+  take him prisoner (4.6). Your employer's daily pay and capture bonus are on the Army
   screen beside your wages.
 
 ### Tests
@@ -421,9 +421,9 @@ New tunables in `scripts/data/politics.gd`; the rules run once a world day.
 ### As built: You in the war
 
 - **Standing & Relations:** Tracks relations with realms and individual lords (−100 to 100). Relations shift dynamically upon completing/breaking contracts, defeating enemy lords, or attacking neutrals. Hostile realms (relation $\le -20$) lock settlement services (markets, hirelings, smiths). Attacking a neutral lord inflicts −30 relation penalty and triggers immediate realm war.
-- **Mercenary Contracts:** Available at friendly/neutral castles and towns of realms at war when renown $\ge 20$. 30-day duration with scaled daily pay ($30 + \text{renown}/2 + \text{troops}\times 2$). Signing immediately aligns war and alliance diplomacy with employer (+10 employer relation, −15 enemy relations). Contract stipends and capture bounties are fully integrated into daily camp upkeep and the Warband screen financial forecast. Resigning early inflicts −25 relation penalty; full completion awards +10 relation in good standing.
+- **Mercenary Contracts:** Available at friendly/neutral castles and towns of realms at war when renown $\ge 20$. 30-day duration with scaled daily pay ($30 + \text{renown}/2 + \text{troops}\times 2$). Signing immediately aligns war and alliance diplomacy with employer (+10 employer relation, −15 enemy relations). Contract stipends and capture bounties are fully integrated into daily camp upkeep and the Army screen financial forecast. Resigning early inflicts −25 relation penalty; full completion awards +10 relation in good standing.
 - **Meeting Lords on the Road:** Hostile lords intercept the player on roads; the player can Fight, Send In, or Withdraw. If the hostile party is faster and outnumbers the player $> 1.3\times$, withdrawal has a 40% chance to fail ("Ridden Down!"), forcing battle. Friendly lords open dialog for war rumors, following army movement, or departing with temporary grace.
-- **Riding with Armies:** Following allied lords or marshal armies (`following_party`) locks player movement to the party route and progress. Participating in marshal army assaults auto-resolves with player warband contribution, sharing siege loot (silver and renown) and attributing casualties.
+- **Riding with Armies:** Following allied lords or marshal armies (`following_party`) locks player movement to the party route and progress. Participating in marshal army assaults auto-resolves with player army contribution, sharing siege loot (silver and renown) and attributing casualties.
 - **Field Cap & Dynamic Reserves:** Tactical and auto-resolve battles support large combined forces with `FIELD_CAP = 12` active squads per side. Overflow squads queue in `reserve_queue` and dynamically march in from the rear field edge as front-line units break.
 - **Allied Contigent AI & Visual Presentation:** Allied lord squads fight alongside the player under an autonomous AI `Commander` (`allies_only = true`). Allied squads feature custom cyan trim (`#5bc0be`) and cannot be ordered or selected by the player. The tactical tray displays only player squad cards, with a top HUD strip displaying allied counts and queued reserves.
 - **1:1 Casualty Conservation & Spoils:** `return_allied_losses` applies combat casualties directly to allied lord armies and lord records 1:1. Fully depleted armies rout lords back to their seats. Defeating enemy lords awards purse loot (+150 silver, +15 renown) plus employer contract bounties (+100 silver, +5 employer relation).
@@ -463,7 +463,7 @@ New tunables in `scripts/data/politics.gd`; the rules run once a world day.
 ### As built: Prisoners, ransom, and lords who remember
 
 - **Lord Capture & Mortality**: Defeating a lord in tactical battle or auto-resolve rolls capture ($70\%$ chance) if his guard squad breaks while engaged or army collapses. Battlefield mortality ($5\%$ chance) slays the lord, immediately triggering ancestral house succession: an heir of the same house inherits the seat and fief, keeping lords in the world.
-- **Captive Lords in Baggage**: Captive lords are removed from the world map (`state = "prisoner"`, `captive_of = "player"` or captor realm). Holding captives displays them in the Warband screen baggage inventory and on the Map HUD header.
+- **Captive Lords in Baggage**: Captive lords are removed from the world map (`state = "prisoner"`, `captive_of = "player"` or captor realm). Holding captives displays them in the Army screen baggage inventory and on the Map HUD header.
 - **Ransom Negotiation Options**: After 48 hours of captivity, the captive lord's home realm dispatches an envoy offering ransom silver scaled by lord renown ($150 + \text{renown} \times 2$). The player can:
   1. *Accept Ransom*: Collects the silver bounty from the realm's treasury; the lord returns to his hall to regroup.
   2. *Deliver to Employer*: Under active mercenary contract, transfers the captive to the employer realm for contract bounty ($100$ silver) and $+10$ employer realm relation.
@@ -534,7 +534,7 @@ If time is short, ship:
 - Lords that patrol, raid and defend, settled by auto-resolve.
 - Armies and auto-resolved sieges.
 - War and peace by weariness alone.
-- Mercenary contracts and lord encounters, without battles beyond your warband.
+- Mercenary contracts and lord encounters, without battles beyond your army.
 
 Prisoners, grudges, allied battles and the bigger map move to Phase 5.
 
@@ -543,7 +543,7 @@ Prisoners, grudges, allied battles and the bigger map move to Phase 5.
 ## Decisions (defaults stand unless changed)
 
 1. **Serve any realm whatever your culture?** Default: **yes**. It's the mercenary fantasy,
-   and mixed warbands already work.
+   and mixed armies already work.
 2. **Grow the map to seven settlements a realm?** Default: **yes**. With one castle and one
    town a realm, a single siege decides a war.
 3. **Sieges auto-resolved this phase,** with relief battles and sallies fought in full?

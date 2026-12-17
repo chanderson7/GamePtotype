@@ -41,11 +41,11 @@ These come first because each one wastes the trailer if it is skipped.
 | Audience | What they want to hear | Where they are on YouTube |
 | --- | --- | --- |
 | Premium iPhone players | A whole game with no ads, timers, energy or bought silver; one-time purchases only (if `docs/paid-features-plan.md` is adopted, also free to start and whole as the Vardish); plays in portrait, in one hand | iOS games-of-the-week and "best premium iPhone games" channels |
-| Mount & Blade, Battle Brothers and Total War players who also own an iPhone | A warband sandbox with real-time squad battles that was built for a phone, not ported to one: lords, sieges, fiefs, a crown | "Games like Mount & Blade on mobile" lists; strategy channels |
+| Mount & Blade, Battle Brothers and Total War players who also own an iPhone | An army sandbox with real-time squad battles that was built for a phone, not ported to one: lords, sieges, fiefs, a crown | "Games like Mount & Blade on mobile" lists; strategy channels |
 | Players who like captains with names | Captains who can die on a d100, bonds, scars that stay on their faces, courtship and a wedding | Tactics RPG and narrative strategy channels |
 | Developers | Godot 4 on iOS, every sprite and every note of music made by scripts in the repo | Godot and devlog channels |
 
-**The pitch, in the order it should be said:** *Lead a warband on your iPhone. Real-time
+**The pitch, in the order it should be said:** *Lead an army on your iPhone. Real-time
 squad battles sized for your hand, in a sandbox campaign across three realms. Your captains
 can die. No ads, and nothing sold that wins a fight.*
 
@@ -85,7 +85,7 @@ Four kinds of video. Each exists for a different job.
 | Video | Length | When | What it is |
 | --- | --- | --- | --- |
 | **Announcement trailer** | 1:10 | The day the first destination is live | *Captains* (`tools/trailer2/`): it opens on a charge in slow motion, tells the one thing the game does that others don't (every captain has a name, and any of them can fall: the die lands on Rowan of Thornwall), then the name, the battles, the world and victory, to a score written for it. Built already. |
-| **A tour of the game** | 1:20 | A fortnight later, or not at all | The first cut (`tools/trailer/edit.py`): the map, the warband, the lords, the wedding, then thirty seconds of battles, to the game's main theme. Slower and fuller: a second video for viewers who want to see more, not the one to lead with. |
+| **A tour of the game** | 1:20 | A fortnight later, or not at all | The first cut (`tools/trailer/edit.py`): the map, the army, the lords, the wedding, then thirty seconds of battles, to the game's main theme. Slower and fuller: a second video for viewers who want to see more, not the one to lead with. |
 | **Battle trailer** | 0:30 | Two to four weeks later | Battles only, in portrait with the HUD, no cards before the first clash. One recording serves three places: a Short, the default link for creators, and the first **App Store app preview** (Apple allows up to three, 15 to 30 seconds each, of footage from the app itself, at its own preview sizes). |
 | **A realm each** | 0:30 × 3 | Spread through the build-up | Vardmark, Kharzan, Ryumon: its country on the map, its lord's talk, its troops in a fight, its music (`vardish.ogg`, `kharzani.ogg`, `ryumon.ogg`). The Kharzani and Ryumon spots are also the adverts for the paid peoples. |
 | **Launch trailer** | 1:00 | Launch day | The announcement cut again with the newest footage, review quotes if there are any, and "Out now on the App Store" on the end card. |
@@ -247,7 +247,7 @@ Start when the TestFlight link exists; a trailer alone rarely earns a video.
   3. Godot and devlog channels, for the developer story.
 
   PC strategy channels (the Bannerlord and Total War ones) are a long shot: their viewers
-  are at a PC and the game isn't. Pitch them only with the novelty ("a warband sandbox
+  are at a PC and the game isn't. Pitch them only with the novelty ("an army sandbox
   that fits in a pocket"), and expect few replies.
 
   A name to start checking: SNAPP Attack, a weekly iOS round-up. That is from memory, not

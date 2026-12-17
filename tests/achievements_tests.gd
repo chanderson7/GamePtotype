@@ -91,12 +91,12 @@ func _init() -> void:
 		"deeds, counts and the carried name survive a save and load")
 	gs2.free()
 
-	# The Warband screen.
+	# The Army screen.
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await process_frame
 	await process_frame
 	var screen = current_scene
-	check(screen.find_child("DeedsPanel", true, false) != null, "the Warband lists the deeds")
+	check(screen.find_child("DeedsPanel", true, false) != null, "the Army lists the deeds")
 	var title_label = screen.find_child("CompanyTitle", true, false)
 	check(title_label != null and title_label.text.contains("Wallbreakers"), "and shows the name the company carries")
 	var carry = screen.find_child("CarryTitle_jobs", true, false)

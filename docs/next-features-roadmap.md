@@ -402,7 +402,7 @@ Implemented:
 - Raid defense: stationed garrisons and fortifications dynamically defend against roaming lord raids in `_burn()`.
 - Loss and recapture: capture transfers mark fief as `lost = true`; liberating returns it to player governance.
 - Renunciation: players can renounce fealty, clearing the fief and suffering a -25 relation penalty.
-- UI integrations: settlement screen manor card, warband screen fiefdom card, and dynamic campaign guidance.
+- UI integrations: settlement screen manor card, army screen fiefdom card, and dynamic campaign guidance.
 - Test verification: `tests/fief_tests.gd` (62 tests pass, 0 failures).
 
 ## 6. Suggested delivery packages

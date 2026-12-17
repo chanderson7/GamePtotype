@@ -57,7 +57,7 @@ func _create_test_game_state(world: WorldSim) -> GameStateScript:
 	gs.persist = false
 	gs.world = world
 	world.game_state = gs
-	gs.new_warband()
+	gs.new_army()
 	return gs
 
 
@@ -141,7 +141,7 @@ func test_lord_auto_resolve_and_succession() -> void:
 	assert_eq(heir["house"], original_house, "Heir belongs to the same house: %s" % heir["house"])
 	assert_eq(heir["renown"], Lords.START_RENOWN[0], "Heir renown reset to base starting renown")
 	assert_eq(heir["state"], "regroup", "Heir regroups at home before taking the field")
-	assert_true(heir["army"].size() >= Lords.SQUADS_MIN, "Heir gathers a fresh house warband")
+	assert_true(heir["army"].size() >= Lords.SQUADS_MIN, "Heir gathers a fresh house army")
 
 
 func test_captive_management_and_ransom_options() -> void:

@@ -1,5 +1,5 @@
 ## A captain's lasting identity: portrait, record, traits, company and relationships.
-## Opened by tapping any living or memorial captain in the Warband page.
+## Opened by tapping any living or memorial captain in the Army page.
 ##
 ## When a captain has earned a veteran role, the choice comes first, under the portrait.
 ## Tapping a role only selects it; Promote in the bar along the bottom makes it, since the
@@ -551,7 +551,7 @@ func _open_memorial(survivor_id: int, fallen_id: int) -> void:
 
 func _back_button() -> Button:
 	var b := Widgets.back_button(_back, "Back", "BackButton")
-	b.accessibility_name = "Back to Warband"
+	b.accessibility_name = "Back to Army"
 	return b
 
 

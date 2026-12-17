@@ -1,4 +1,4 @@
-## One bond between captains, drawn the same on the Warband's Bonds tab and in a captain's
+## One bond between captains, drawn the same on the Army's Bonds tab and in a captain's
 ## profile: their faces, the rank badge, what the bond does in battle as chips, and a meter
 ## to the next rank with the points as its aside.
 extends RefCounted

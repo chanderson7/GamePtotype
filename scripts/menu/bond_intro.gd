@@ -50,7 +50,7 @@ func _ready() -> void:
 	col.add_child(go)
 	if kind == "rank" and captains.size() == 2:
 		col.add_child(Page.button("Spend time at camp", _talk))
-	col.add_child(Page.button("View my warband", _finish.bind("res://scenes/main_menu.tscn")))
+	col.add_child(Page.button("View my army", _finish.bind("res://scenes/main_menu.tscn")))
 	go.grab_focus()
 
 ## The rank as its badge, and what it does in battle as chips: morale back each second

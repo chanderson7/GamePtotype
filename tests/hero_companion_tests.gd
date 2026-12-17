@@ -68,7 +68,7 @@ func test_settlement_tavern_presence() -> void:
 	print("\n--- Tavern Spawning by Settlement ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var highcliff_heroes := gs.available_heroes_at("highcliff")
 	assert_eq(highcliff_heroes.size(), 1, "Highcliff offers 1 hero")
@@ -90,7 +90,7 @@ func test_hero_recruitment() -> void:
 	print("\n--- Hero Recruitment Mechanics ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 500
 	var prev_army_size: int = gs.army.size()
 
@@ -115,7 +115,7 @@ func test_heroes_keep_their_voice() -> void:
 	print("\n--- Heroes Keep Their Voice ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 	# An older captain already called Tariq: the hero goes by his byname.
 	gs.army[0]["captain"]["first"] = "Tariq"
@@ -139,7 +139,7 @@ func test_hero_uniqueness_enforcement() -> void:
 	print("\n--- Hero Uniqueness Enforcement ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 
 	gs.recruit_hero(Heroes.KATHERINE)
@@ -156,7 +156,7 @@ func test_save_load_hero_persistence() -> void:
 	print("\n--- Save/Load Roundtrip: Hired Heroes & Hero Captains ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.silver = 1000
 	gs.recruit_hero(Heroes.TARIQ)
 
@@ -183,7 +183,7 @@ func test_bond_reflection_vignettes() -> void:
 	print("\n--- Bond Reflection Vignettes (Phase 5.5) ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 
 	var a: Dictionary = gs.army[0]["captain"]
 	var b: Dictionary = gs.army[1]["captain"]

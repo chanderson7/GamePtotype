@@ -1,12 +1,12 @@
-## The warband's economy: what men cost to hire, pay, feed and train, what beating
-## bandits brings in, and how renown grows the warband. Pure data and small formulas.
+## The army's economy: what men cost to hire, pay, feed and train, what beating
+## bandits brings in, and how renown grows the army. Pure data and small formulas.
 ## Tune the campaign's pace here.
 extends RefCounted
 
 const Troops = preload("res://scripts/data/troops.gd")
 const Units = preload("res://scripts/data/units.gd")
 
-## What a new warband starts with.
+## What a new army starts with.
 const START_SILVER := 400
 const START_FOOD_DAYS := 5
 
@@ -31,7 +31,7 @@ const TRAIN_SHARE := 0.75
 
 ## Every man eats one ration a day. Villages sell food cheaper than towns.
 const FOOD_PRICE := {"village": 0.2, "town": 0.3, "castle": 0.3}
-## A warband that can't pay or feed its men loses this share of every squad each day.
+## An army that can't pay or feed its men loses this share of every squad each day.
 const DESERTION := 0.1
 
 ## Beating a bandit band: a bounty, plus silver and food taken from each man cut down.

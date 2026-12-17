@@ -354,9 +354,9 @@ func _check_ui() -> void:
 	check(panel.scale == Vector2.ONE and panel.modulate.a == 1.0, "reduced motion skips spring animation")
 	panel.queue_free()
 	await open_scene("main_menu")
-	check(not current_scene.find_child("WarbandCampIllustration", true, false).visible
+	check(not current_scene.find_child("ArmyCampIllustration", true, false).visible
 		and current_scene.find_children("CaptainPortrait", "TextureRect", true, false).is_empty(),
-		"text-only Warband keeps unit icons and hides decorative art")
+		"text-only Army keeps unit icons and hides decorative art")
 	await open_scene("personal_conversation")
 	current_scene._visit(FIRST, true)
 	await process_frame
@@ -420,7 +420,7 @@ func _check_ui() -> void:
 	gs.bond_records[bond_key] = {"shared_battles": 4, "last_battle": 4, "last_outcome": "victory",
 		"last_losses": 2, "milestones": ["C", "B"], "conversations": [], "losses": []}
 	await open_scene("main_menu")
-	check(current_scene.find_child("WarbandCampIllustration", true, false) != null, "Warband keeps its camp at 150 percent text")
+	check(current_scene.find_child("ArmyCampIllustration", true, false) != null, "Army keeps its camp at 150 percent text")
 	_check_widths(current_scene)
 	root.get_node("Scenes").active_bond_a_id = int(bond_a["id"])
 	root.get_node("Scenes").active_bond_b_id = int(bond_b["id"])

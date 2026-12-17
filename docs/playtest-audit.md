@@ -74,12 +74,12 @@ soft-lock was found, but the advice a broke player gets points the wrong way.
    **Minor.** Emit the chip only for lords.
 7. **Hire and Send in are one tap, unconfirmed, with no "pay left after".** `_on_hire`
    calls `GameState.hire` directly (`settlement_screen.gd:2367-2369`); the only forecast is
-   on the Warband screen two taps away (`main_menu.gd:486-511`). **Minor.** Show days of pay
+   on the Army screen two taps away (`main_menu.gd:486-511`). **Minor.** Show days of pay
    left under the price; confirm Send in when the odds chip reads Hard or Deadly.
-8. **"Company" means a squad and the whole warband.** Squad: `battle_screen.gd:2919`,
-   `main_menu.gd:92`. Warband: `settlement_screen.gd:1945` ("Your company is full. Win
+8. **"Company" means a squad and the whole army.** Squad: `battle_screen.gd:2919`,
+   `main_menu.gd:92`. Army: `settlement_screen.gd:1945` ("Your company is full. Win
    renown to lead more squads."), `title.gd:1`. The settlement tab says *Squads* (`:335`).
-   **Minor.** Company for a squad, warband for the whole.
+   **Minor.** Company for a squad, army for the whole.
 9. **Wounded are never explained.** Half of every loss comes back (`game_state.gd:3830-3831`)
    but still eats and draws pay (`economy.gd:66`); the result card is three bare tiles
    (`battle_screen.gd:2855-2859`). **Minor.** One line on the card.
@@ -297,7 +297,7 @@ letters, with a reply you read before it goes and a repair path for a broken wor
    handling; sheets close only from the shade (`widgets.gd:755-757`); `quit_on_go_back` is
    unset so Android back quits. **Major.**
 7. **Targets under 44 pt.** The settings switch is 96×52 units and the row's words do not
-   toggle it (`widgets.gd:877`, `settings.gd:113-128`); the map's Warband button is 64
+   toggle it (`widgets.gd:877`, `settings.gd:113-128`); the map's Army button is 64
    (`map_screen.gd:549`); the battle scout chip 52 (`battle_screen.gd:3466`); the slow handle
    54 wide (`:180`); tab bars 72 (`widgets.gd:135`). **Major.** Raise them to `Style.TOUCH`.
 8. **Tabs and segmented controls ignore text size above 1.15× and ellipsize**
@@ -446,7 +446,7 @@ they found these, all fixed:
 - A retreat before the lines met was booked as a lost battle (a battle counted, a ride
   home); it is now the map's Withdraw. A retreat once they have met is a defeat.
 - Escape and a phone's back found only a button named Back; they now press any button
-  marked as the way back, so the Warband, a settlement and a captain's page answer too.
+  marked as the way back, so the Army, a settlement and a captain's page answer too.
 - Purse forecasts left out the half wages of companies in garrisons; one helper,
   `daily_outgoings()`, now feeds every forecast.
 - A companion's errand counted against the board's three contracts, hid the

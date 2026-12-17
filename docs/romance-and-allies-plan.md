@@ -1,7 +1,7 @@
 # Romance and allies: implementation plan
 
 **Status:** R0–R3 and the complete three-woman cast are implemented. This remains the design
-record for the system; numbers below are Vaskaria tuning values rather than Warband values.
+record for the system; numbers below are Vaskaria tuning values rather than Mount & Blade values.
 Farah uses the legacy internal ID `farid` to preserve existing save compatibility.
 
 ## 1. What we are building
@@ -39,13 +39,13 @@ because one member of its nobility marries the player.
 - No spouse combat deployment, children, inheritance, dynasties, procedural romance dialogue,
   tournament system, or full kingdom treaties in the first release.
 
-## 2. What to learn from Mount & Blade: Warband
+## 2. What to learn from Mount & Blade
 
-Warband explicitly presents marriage as both a romantic and political activity, with poetry
+Mount & Blade explicitly presents marriage as both a romantic and political activity, with poetry
 and bravery as ways to court someone. That connection between personal ambition and the
-campaign is the main inspiration. [TaleWorlds' Warband description on Steam](https://store.steampowered.com/app/48700/Mount__Blade_Warband/)
+campaign is the main inspiration.
 
-| Warband precedent | Vaskaria adaptation |
+| Mount & Blade precedent | Vaskaria adaptation |
 |---|---|
 | Meeting potential partners in noble courts | A visible Court entry at relevant settlements, with named residents |
 | Poems and dedicated tournament victories | Personal conversations, a small optional verse/story scene, and remembered campaign deeds |
@@ -53,16 +53,15 @@ campaign is the main inspiration. [TaleWorlds' Warband description on Steam](htt
 | Marriage at a feast; elopement as an alternative | A player-scheduled ceremony or private vows, with explicit political consequences |
 | Spouses hosting feasts and suggesting mediation between lords | Joint projects that improve allied readiness and settle specific disputes |
 
-The courtship and spouse activities above are described in the contemporary
-[Warband FAQ, romance sections 00018–00022](https://gamefaqs.gamespot.com/pc/958942-mount-and-blade-warband/faqs/61448).
+The courtship and spouse activities above are described in the game's community FAQs.
 Personality-sensitive poems, family opposition, and different male/female courtship routes
 are also documented in the [Marriage reference](https://mountandblade.fandom.com/wiki/Marriage)
 and [Poems reference](https://mountandblade.fandom.com/wiki/Poems).
 
-These community accounts are useful for the broad Native Warband loop; exact numerical
+These community accounts are useful for the broad Mount & Blade loop; exact numerical
 requirements vary across accounts and mods. Do not copy thresholds from them. This proposal's
 explicit house pacts, resource accounting, gender-neutral routes, and recovery paths are new
-Vaskaria mechanics, not claims about Warband's implementation. In particular, marriage
+Vaskaria mechanics, not claims about Mount & Blade's implementation. In particular, marriage
 should not be represented as a guaranteed kingdom alliance or automatic military obedience.
 
 ### Design lessons
@@ -70,7 +69,7 @@ should not be represented as a guaranteed kingdom alliance or automatic military
 Keep the travel, anticipation, family interests, and usefulness after the wedding. Give
 the player clear reasons for success or refusal, meaningful choices beyond repeating a
 compliment, and a ceremony they can arrange without waiting indefinitely for an AI feast.
-Use original characters and writing; do not copy Warband dialogue or poems.
+Use original characters and writing; do not copy Mount & Blade dialogue or poems.
 
 ## 3. Fit with the current game
 
@@ -119,7 +118,7 @@ labels first, with exact values and recent changes available under Details.
   replace the people or rewrite their family relationships.
 - A lord's successor receives a new person ID and keeps the house connection. Personal
   trust and romance never transfer to an heir.
-- Household support does not depend on the spouse occupying a warband slot.
+- Household support does not depend on the spouse occupying an army slot.
 - Court residents do not participate in battle casualty rolls. In the initial release,
   capture of their home causes relocation, not an unseen death. Captivity is a later,
   recoverable branch when the prisoner system exists.
@@ -274,7 +273,7 @@ controls access and military assistance regardless of the couple's personal wish
 
 Choose a mutually accessible friendly/neutral court and schedule a six-hour visit. The
 initial ceremony costs 100 silver and 100 rations; both amounts are shown beside the
-warband's remaining food and wages. A simple private ceremony costs no resources and
+army's remaining food and wages. A simple private ceremony costs no resources and
 has different writing, not a weaker spouse. The house opposition penalty applies only
 when approval is actually being bypassed, not simply because the ceremony is modest.
 
@@ -501,7 +500,7 @@ Use a small pure-logic `SocialSim` owned and serialized by `WorldSim`. It holds 
 houses, relationship/quest state, pacts, project escrows, and durable letters. Keep world
 rules independent of screens and the Godot scene tree, following the Phase 4 architecture.
 
-`GameState` remains authoritative for player silver, food, renown, and the warband. It
+`GameState` remains authoritative for player silver, food, renown, and the army. It
 coordinates a validated social command with the world, applies its costs/effects once,
 and saves the whole campaign. `WorldSim` remains authoritative for lords, settlements,
 recruitment, war status, and time. Do not duplicate lord purses or realm ownership in

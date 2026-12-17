@@ -36,7 +36,7 @@ const REACH_HOURS := 48.0
 ## The chance a lord of an allied realm comes too.
 const ALLY_CHANCE := 0.3
 const MAX_GUESTS := 8
-## A warband below this share of its full strength stays home to refill.
+## An army below this share of its full strength stays home to refill.
 const MIN_MEN := 0.6
 ## An enemy army this close to the hall (in hours' ride) breaks it up.
 const BREAK_HOURS := 24.0

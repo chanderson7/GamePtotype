@@ -5,7 +5,7 @@ record page that sometimes carries a permanent decision, the veteran promotion. 
 the promotion is easy to miss, easy to pick by accident, and hard to compare, and the
 rest of the page says some things twice. This plan puts the decision first when there is
 one, makes it a pick-then-confirm, and turns the rest into the same cards, tiles and
-meters the Warband already uses.
+meters the Army already uses.
 
 Mockups: `mockups/captain-profile-promotion.png` (what you see when the screen opens) and
 `mockups/captain-profile-full.png` (the whole page).
@@ -16,7 +16,7 @@ From a screenshot of Briony's Lances (34 battles, 18 kills, promotion ready):
 
 1. **The one decision is halfway down.** The promotion comes after the hero, Character
    and Campaign record, below the first screen. Nothing at the top says it is waiting, and
-   the Warband roster card doesn't either. `main_menu.gd` shows a specialization only
+   the Army roster card doesn't either. `main_menu.gd` shows a specialization only
    after one is chosen and never checks `can_specialize`.
 2. **One tap makes a permanent choice.** Each option is a plain `Page.button` that calls
    `GameState.specialize_captain` straight away. The four buttons fill most of the
@@ -36,8 +36,8 @@ From a screenshot of Briony's Lances (34 battles, 18 kills, promotion ready):
 6. **Headings float.** Everything in the column is 20 apart, so a small grey heading
    sits as close to the section above it as to its own.
 7. **The tiles are thin.** They have no icons, and "11 SQUAD" doesn't say 11 out of how
-   many. The Warband shows the same company as "11/12".
-8. **Company progress is a sentence** ("Level 3 · veteran company"). The Warband shows
+   many. The Army shows the same company as "11/12".
+8. **Company progress is a sentence** ("Level 3 · veteran company"). The Army shows
    the same number as a meter.
 9. **The only way out is at the end** of a page that grows with every bond and scar.
 
@@ -112,7 +112,7 @@ holding a role or `{}`. `has_specialization` can call it.
 ### 3. Campaign record: tiles, not a sentence
 
 - Use `Widgets.tile_grid` with three tiles: `battle` 34 Battles, `o_skull` 18 Kills, and
-  `men` 11/12 Men, with the full size from `Units.full_size` the same way the Warband
+  `men` 11/12 Men, with the full size from `Units.full_size` the same way the Army
   gets it.
 - For a living captain, drop the sentence. Keep only what the tiles can't show, as one
   muted line: "Recovering, back in 2" or "Survived 2 serious wounds."
@@ -134,7 +134,7 @@ touching the spacing.
   "Veteran company, fully trained". When `GameState.can_train` is true, add a gold
   "Ready to train in town" chip.
 - **Bonds:** keep the portrait rows. Add a `Widgets.meter` in PLAYER_LIGHT toward the
-  next rank, as the Warband's `_best_bond` does, and keep the effect line under it.
+  next rank, as the Army's `_best_bond` does, and keep the effect line under it.
   Tapping a bond opens that captain's profile: set `active_captain_id` and rebuild.
 - **History:** fallen friends and battle scars move into one card instead of two
   headings.
@@ -146,10 +146,10 @@ Move Back into a bar pinned to the bottom, using the `_bar` pattern from `people
 gets bottom padding for it. The button reads "Back" with `o_back`, since it shares the
 bar with "Promote to …".
 
-### 6. Flag it in the Warband
+### 6. Flag it in the Army
 
 On the roster card, when `can_specialize` is true, add a gold "★ Promotion ready" to the
-captain line, where the role shows today. If the Warband tab badge can carry a count, it
+captain line, where the role shows today. If the Army tab badge can carry a count, it
 counts captains ready for promotion.
 
 ### The fallen
@@ -163,7 +163,7 @@ and kills) and "Remembered by". There is no promotion card and no primary button
 - `presentation_tests.gd`:
   - Open the profile of a captain who qualifies, at 150% text. The promotion card and
     Back are on screen, and `_check_widths` passes.
-  - Change `button("Back to Warband")` to the new Back.
+  - Change `button("Back to Army")` to the new Back.
 - `menu_tests.gd`:
   - Tapping a role doesn't set `specialization`, and "Promote to …" does.
   - A role held by another captain shows the warning.
@@ -177,7 +177,7 @@ and kills) and "Remembered by". There is no promotion card and no primary button
 ## Order of work
 
 1. **The promotion:** the card, pick-then-confirm, the bottom bar, the scope and holder
-   lines, and the Warband flag. This fixes the real problems: the promotion is missed,
+   lines, and the Army flag. This fixes the real problems: the promotion is missed,
    picked by accident, or picked when it adds nothing.
 2. **The layout:** the hero, cards, record tiles, and taking out the repeats.
 3. **Progress:** meters for the company and bonds, and tapping a bond to open that

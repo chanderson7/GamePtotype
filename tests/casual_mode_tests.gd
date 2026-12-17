@@ -44,7 +44,7 @@ func test_default_mode() -> void:
 	print("\n--- Default Campaign Mode ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	assert_true(not gs.casual_mode, "Default mode is Iron Company (casual_mode == false)")
 
 
@@ -52,7 +52,7 @@ func test_iron_company_mortality() -> void:
 	print("\n--- Iron Company: Death Roll Mortality ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.casual_mode = false
 
 	var squad: Dictionary = gs.army[0]
@@ -90,7 +90,7 @@ func test_casual_mode_wound_interception() -> void:
 	print("\n--- Casual Mode: Severe Wound Interception ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.casual_mode = true
 
 	var squad: Dictionary = gs.army[0]
@@ -129,7 +129,7 @@ func test_wound_recovery_countdown() -> void:
 	print("\n--- Casual Mode: Wound Countdown Across Battles ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.casual_mode = true
 
 	var squad: Dictionary = gs.army[0]
@@ -157,7 +157,7 @@ func test_regular_casualties_in_casual_mode() -> void:
 	print("\n--- Regular Troop Losses in Casual Mode ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.casual_mode = true
 
 	var squad: Dictionary = gs.army[0]
@@ -180,7 +180,7 @@ func test_save_load_casual_mode() -> void:
 	print("\n--- Save/Load Roundtrip: Casual Mode Setting ---")
 	var gs = GameStateScript.new()
 	gs.persist = false
-	gs.new_warband()
+	gs.new_army()
 	gs.casual_mode = true
 	gs.army[0]["captain"]["history"]["scars"] = ["Scar of Ravensford"]
 

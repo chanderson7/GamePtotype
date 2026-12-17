@@ -147,7 +147,7 @@ func _set_company(men: int, type: String, squads: int = 0) -> void:
 
 
 ## The lord stands at the start of the longest road and you ride away along it with a
-## head start; his warband is `lord_men` strong, a quarter of it mounted. True if he
+## head start; his army is `lord_men` strong, a quarter of it mounted. True if he
 ## catches you before you reach the far end, and in `gap` how the distance changed.
 func _run_chase(hp, lord_men: int, gap: Array = []) -> bool:
 	var per := int(ceil(float(lord_men) / hp.army.size()))

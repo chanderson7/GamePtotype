@@ -49,7 +49,7 @@ const DEPLOY_GAP := 70.0
 const SQUAD_GAP := 10.0
 const ROUT_MORALE := 30.0
 ## Routers run faster than they march and nobody chases them, so a broken squad
-## brings some men home. Without this, a lost battle wipes out the whole warband.
+## brings some men home. Without this, a lost battle wipes out the whole army.
 const ROUT_SPEED := 1.4
 ## Morale a squad loses in all when every one of its men takes a charging horseman's hit.
 const CHARGE_SHOCK := 30.0
@@ -472,7 +472,7 @@ class Squad:
 	## Whether its front rank has met the enemy's (fighting in line).
 	var in_contact := false
 	# Captain: the soldier leading the squad (null if none or fallen), his record from
-	# the warband, and what happened to him.
+	# the army, and what happened to him.
 	var captain = null
 	var info := {}
 	## Morale lost per man killed is scaled by this: steadier under a captain, worse
@@ -1894,7 +1894,7 @@ func form_breach(team: int, allies_only: bool = false, at: Vector2 = Vector2.INF
 	return sent
 
 
-## Ambushed: the player's warband stands in its marching column, with no time to form up
+## Ambushed: the player's army stands in its marching column, with no time to form up
 ## until the fighting starts.
 func caught_on_march(team: int) -> bool:
 	return objective == OBJECTIVE_AMBUSH and team == PLAYER
@@ -1904,7 +1904,7 @@ func _auto_deploy_ambush(team: int, jitter: float = 0.0) -> void:
 	if reserves[team].is_empty():
 		return
 	if team == PLAYER:
-		# Caught on the march: the warband strung out along the road, three men abreast, in
+		# Caught on the march: the army strung out along the road, three men abreast, in
 		# as many files of squads as it takes to fit between the ambushers, nobody braced.
 		var to_deploy: Array = reserves[team].duplicate()
 		# On the march, foot leads and brings up the rear, bows and horse in the middle.

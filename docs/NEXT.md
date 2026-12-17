@@ -46,13 +46,13 @@ The kingdom has its own plan in [`kingdom-plan.md`](kingdom-plan.md).
   - War Sheet on the map screen showing active wars, truces, tributes, realm strength/weariness, and recent chronicle events.
   - Fully deterministic save/load persistence. Verified with `tests/politics_tests.gd` (31 tests pass).
 - Phase 4.5 is done:
-  - Realm & lord relations (-100 to 100), 30-day mercenary contracts ("Offer your sword"), scaled daily stipend, employer war alignment, hostile settlement market bar, warband financial forecast integration. Verified with `tests/mercenary_tests.gd` (37 tests pass).
+  - Realm & lord relations (-100 to 100), 30-day mercenary contracts ("Offer your sword"), scaled daily stipend, employer war alignment, hostile settlement market bar, army financial forecast integration. Verified with `tests/mercenary_tests.gd` (37 tests pass).
   - Meeting lords on the road (hostile lord road interception, withdrawal odds / ridden down, friendly lord dialogues, following armies).
   - Combined allied battles: `FIELD_CAP = 12` active squads per side with dynamic rear-edge reinforcements via `reserve_queue`. Allied lord squads fight under autonomous AI `Commander` (`allies_only = true`), drawn with cyan trim, excluded from tray orders.
   - 1:1 conservation of allied casualties via `return_allied_losses()`, auto-resolve loss attribution, spoils and contract capture bounties. Verified with `tests/combined_battle_tests.gd` (48 tests pass).
 - Phase 4.6 is done:
   - Lord capture & mortality rolls: 70% capture on guard break / army collapse, 5% rare battlefield death triggering ancestral house heir succession.
-  - Captive lords in baggage: held in party custody, rendered in Warband screen and Map HUD header.
+  - Captive lords in baggage: held in party custody, rendered in Army screen and Map HUD header.
   - Ransom negotiation options: after 48h captivity, envoy arrives offering ransom scaled by renown ($150 + \text{renown} \times 2$). Player can Accept Ransom (treasury transfer), Deliver to Employer (contract bounty + relation), Release for Honor (+20 lord / +15 realm relation, +10 renown), or Keep in Chains.
   - AI inter-realm captures and auto-ransoms: AI lords take prisoners in auto-resolve; after 72h treasuries settle ransom and lords return home.
   - Lords who remember & grudges: memorial logs `killed_by_lord_id` and `killed_by_lord_name` when captains die; lords gain grudge, actively hunt the player on the map (`grudge_hunt`), sneer past blood in road dialogues, and fight with altered temperament (+15 morale shock resistance for daring lords).
@@ -70,7 +70,7 @@ The kingdom has its own plan in [`kingdom-plan.md`](kingdom-plan.md).
   - **5.2 Casual Mode Campaign Setting**: Explicit toggle in Settings and New Campaign (`casual_mode: bool`). When active, captains who fail the death roll suffer a severe wound (`wounded = 3` battles, lasting scar logged in history) rather than permanent death, while regular soldiers take casualties under standard rules.
   - **5.3 Captain Specializations & Promotions**: Veterans (5 battles or 15 kills) qualify for earned specialization tracks: Scout (+30% sight, exact enemy strength revealed, 50% reduced ambush risk), Quartermaster (-20% food consumption, +15% spoils, halves desertion risk), Drillmaster (+25% squad XP, cuts recruit dilution in half), Champion (+15% squad melee damage, captain +25% HP, reduced fall shock).
   - **5.4 Unique Named Heroes (Companions)**: Three authored wanderers in taverns (Sir Katherine of the Pale in Highcliff, Tariq Windrunner in Khalun, Mori the Unbroken in Kurogane) with distinct portraits, dialogues, backgrounds, and hiring mechanics.
-  - **5.5 Bond Reflections & UI Polish**: Authored camp reflection vignettes for C, B, and A bonds; wounded soldiers rendered on Warband roster (`14/20 (+4 wounded)`); profile specialization promotion picker.
+  - **5.5 Bond Reflections & UI Polish**: Authored camp reflection vignettes for C, B, and A bonds; wounded soldiers rendered on Army roster (`14/20 (+4 wounded)`); profile specialization promotion picker.
   - **Test Verification**: Verified with 4 new dedicated test suites (124 tests total, 0 failures):
     - `tests/casualty_and_healing_tests.gd` (32 tests pass)
     - `tests/casual_mode_tests.gd` (20 tests pass)
@@ -82,7 +82,7 @@ The kingdom has its own plan in [`kingdom-plan.md`](kingdom-plan.md).
     2. `courier`: "Courier: Urgent Dispatch" (110 silver, 3 renown, 5 standing, dynamic travel deadline scaled to distance). Delivers sealed dispatches to magistrates, bailiffs, or elders at distant settlements.
     3. `relief`: "Relief: Village Provisions" (80 silver, 5 renown, 10 standing, 96h deadline). Delivers 15 food rations to dry village granaries, replenishing local recruit offers.
   - Strict 3-job cap (`MAX_ACTIVE_JOBS = 3`) and 72h refresh timer (`REFRESH_HOURS = 72.0`). Safe abandon mechanic prevents silver/standing exploits.
-  - UI integrations: notice board offers and deliverable contract claim cards on `settlement_screen.gd`, active tasks and deadlines in `main_menu.gd` Warband screen, and campaign guidance in `game_state.recommendation()`.
+  - UI integrations: notice board offers and deliverable contract claim cards on `settlement_screen.gd`, active tasks and deadlines in `main_menu.gd` Army screen, and campaign guidance in `game_state.recommendation()`.
   - Chronicle activity feed integration (`job_completed` deed events) and complete save/load persistence.
   - Verified with `tests/settlement_jobs_tests.gd` (70 tests pass, 0 failures).
 - **A First Fief Before a Kingdom (Feature 12)** is done:
@@ -95,7 +95,7 @@ The kingdom has its own plan in [`kingdom-plan.md`](kingdom-plan.md).
     - `mill`: +30 silver/day taxes (400 silver).
     - `repair_fief`: reconstructs burned/raided village, clearing damaged state (200 silver).
   - Loss, Recapture & Raid Defense: stationed garrison squads and fortified palisades resist and repulse roaming lord raids in `world_sim._burn()`. Fief marked as `lost = true` when settlement is captured by enemy realm in `set_owner()`; restored to governance when liberated.
-  - UI Integrations: dedicated "Your Fief & Manor" overview card on `settlement_screen.gd` with treasury/granary collection, garrison transfer roster, and improvement builders. Warband screen estate overview card on `main_menu.gd`. Strategic recommendation guidance for uncollected taxes and ruined estate reconstruction in `game_state.recommendation()`.
+  - UI Integrations: dedicated "Your Fief & Manor" overview card on `settlement_screen.gd` with treasury/granary collection, garrison transfer roster, and improvement builders. Army screen estate overview card on `main_menu.gd`. Strategic recommendation guidance for uncollected taxes and ruined estate reconstruction in `game_state.recommendation()`.
   - Chronicle events (`fief_granted`, `fief_defended`, `fief_lost`) and complete save/load roundtrip persistence.
   - Verified with `tests/fief_tests.gd` (62 tests pass, 0 failures).
   - The fief's picture and Fief tab ([plan](fief-manor-plan.md)): built improvements are painted
@@ -103,7 +103,7 @@ The kingdom has its own plan in [`kingdom-plan.md`](kingdom-plan.md).
     watchtower, a mill with a turning wheel and market stalls), with a flash and dust when one is
     built. The Fief tab is cards: stores as meters that warn when full, garrison rows with faces
     and wounds, a station sheet instead of a button per squad, Manor rows with a plate of each
-    building, and renouncing behind a confirmation. The Warband's fief card shows the place.
+    building, and renouncing behind a confirmation. The Army's fief card shows the place.
 
 ## Added 2026-11-14: iPhone-only release prep
 
@@ -252,8 +252,8 @@ Each item below has a focused suite in `tests/`; all pass. `tests/run_tests.gd` 
 
 Home now has a campaign summary, explicit replacement confirmation, Learn to play, and
 Settings. The optional six-step tutorial can be selected at campaign creation or replayed
-from Home/Settings. Map Menu opens Warband, Settings or Home. Audio settings are no longer
-in Warband. Bonds introduce rank C, B and A milestones with saved pending and acknowledgment
+from Home/Settings. Map Menu opens Army, Settings or Home. Audio settings are no longer
+in Army. Bonds introduce rank C, B and A milestones with saved pending and acknowledgment
 state, and bonded deaths create a remembrance. The map's top-right resource icons are labeled and tappable;
 low supplies warn early, and actual desertion pauses play with a saved, actionable warning.
 
@@ -292,7 +292,7 @@ compositions, state transitions, save/reload, audio, missing-art behavior and 15
 
 ## Artwork Package A
 
-Six captain portraits, one fallback and the company camp are integrated across Home, Warband,
+Six captain portraits, one fallback and the company camp are integrated across Home, Army,
 battle cards, the first rank-C bond introduction and the memorial. Captain appearance IDs are
 deterministic and additive to version 6 saves, do not consume campaign RNG, and survive death in
 memorial records. Older campaigns acquire a stable ID when loaded. The illustrations preference
@@ -309,7 +309,7 @@ The first three game-feel priorities are implemented as one connected battle-to-
   bursts, persistent company destination marks, selected-order lines and visible links when
   established bonds are actively supporting nearby captains. These are presentation-only;
   collision, damage, morale and battle RNG are unchanged.
-- Every living captain and modern memorial entry opens a full profile from its Warband card.
+- Every living captain and modern memorial entry opens a full profile from its Army card.
   The profile carries the stable portrait, status, company, troop role, trait explanations,
   battles, kills, squad progression and bond progress. Fallen profiles retain final words,
   campaign record and mourners.
@@ -324,7 +324,7 @@ effect performance and haptics still need device review.
 
 ## Experience improvements 4–5
 
-Warband now reads as a company overview. Its camp header carries a culture-colored company
+Army now reads as a company overview. Its camp header carries a culture-colored company
 banner, the next daily wage and ration payment is forecast with the remaining supplies, and
 the roster can be sorted by role, strength, experience or captain. Active and wounded captains
 have separate sections. Each company card shows troop strength, experience and strongest-bond
@@ -332,13 +332,13 @@ progress, opens the captain profile from the whole card, and restores the previo
 position on return.
 
 Bond progression is visible beyond its combat bonus. Rank C, B and A each receive a paired
-portrait milestone with the exact nearby morale and damage effects. Warband bond cards show
+portrait milestone with the exact nearby morale and damage effects. Army bond cards show
 shared battles, rank progress and an optional camp conversation. These exchanges use saved
 facts such as the last outcome, losses, current wounds and fallen friends, while changing no
 resources, combat values or bond points. A bonded death is recorded in the survivor's history
 and queues a saved memorial reaction. Old version-6 campaigns load with empty history records.
 
-The focused menu suite and 78 presentation checks pass. Warband, rank-B and bond-conversation
+The focused menu suite and 78 presentation checks pass. Army, rank-B and bond-conversation
 screens were rendered and inspected at 720×1280; the roster and bond cards remain scrollable
 and all controls fit at 150% text.
 

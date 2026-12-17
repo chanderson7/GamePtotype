@@ -114,14 +114,14 @@ Rule: **a battle interrupts you at most once for bonds, and only the first time.
 2. **No more interstitials.** `bond_intro` is kept only for the very first rank C, where it
    explains what bonds do, once. Every later rank-up and memorial is told in the results
    summary.
-3. **Talks wait at the fire.** Each new rank opens a camp talk, marked New. The Warband
+3. **Talks wait at the fire.** Each new rank opens a camp talk, marked New. The Army
    button on the map and Home's camp card carry a badge ("3 talks at the fire"), and
    nothing opens until you choose it.
 4. **A support talk scene**: the camp painted at night, the two captains' portraits facing
    each other, lines as alternating bubbles in the shared talk view. Tabs for C, B and A
    reread each rank's talk, and the effect sits in a chip. Memorial talks keep the empty
    place: the fallen captain's portrait greyed.
-5. **A Bonds tab in the Warband**: each captain with their partners, rank badges and a bar
+5. **A Bonds tab in the Army**: each captain with their partners, rank badges and a bar
    to the next rank; sort by "closest to a rank"; a hint on how bonds grow (fighting within
    reach of each other); fallen partners greyed.
 6. **Saves**: queued `bond_events` from older campaigns become New talks at the fire, not

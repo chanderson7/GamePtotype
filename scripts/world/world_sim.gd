@@ -65,7 +65,7 @@ const CHIEF_CHANCE_PER_DAY := 0.01
 const CHIEF_CHANCE_MAX := 0.3
 ## After you withdraw from a band, or it beats you, it leaves you alone this long.
 const GRACE_HOURS := 2.0
-## Hours lost when your warband is beaten and regroups at your capital.
+## Hours lost when your army is beaten and regroups at your capital.
 const REGROUP_HOURS := 12.0
 ## The world moves in steps no longer than this, so nothing slips past an encounter.
 const TICK := 0.25
@@ -247,7 +247,7 @@ func setup(seed_value: int, player_culture: String) -> void:
 	var p := Party.new()
 	p.id = _take_id()
 	p.kind = PLAYER
-	p.name = "Your warband"
+	p.name = "Your army"
 	p.node = Data.capital_of_culture(culture)
 	parties.append(p)
 	for faction in Data.BANDIT_BANDS:
@@ -800,7 +800,7 @@ func _activity_text(event: Dictionary) -> String:
 			return "%s drove raiders away from %s." % [event.get("by", "Defenders"), Data.settlement(String(event["village"]))["name"]]
 		"fight":
 			var where := String(event.get("at", ""))
-			return "%s defeated %s%s." % [event.get("winner", "A warband"), event.get("loser", "its foe"),
+			return "%s defeated %s%s." % [event.get("winner", "An army"), event.get("loser", "its foe"),
 				" near %s" % Data.settlement(where)["name"] if Data.SETTLEMENTS.has(where) else ""]
 		"army_formed":
 			if String(event["target"]) == home_capital(String(event["realm"])):
@@ -842,17 +842,17 @@ func _activity_text(event: Dictionary) -> String:
 		"ransom_paid", "lord_ransomed_ai":
 			return "%s was ransomed for %d silver and returns to their hall." % [event.get("lord", "A lord"), int(event.get("amount", 0))]
 		"grudge_avenged":
-			return "Vengeance answered! %s struck down %s for past blood." % [event.get("company", "The warband"), event.get("lord", "the enemy lord")]
+			return "Vengeance answered! %s struck down %s for past blood." % [event.get("company", "The army"), event.get("lord", "the enemy lord")]
 		"contract_signed":
 			var r_name: String = Data.FACTIONS.get(event.get("realm", ""), {}).get("name", event.get("realm", ""))
-			return "%s signed a 30-day mercenary contract with %s." % [event.get("company", "The warband"), r_name]
+			return "%s signed a 30-day mercenary contract with %s." % [event.get("company", "The army"), r_name]
 		"contract_ended":
 			var r_name: String = Data.FACTIONS.get(event.get("realm", ""), {}).get("name", event.get("realm", ""))
-			return "%s fulfilled their contract with %s with honour." % [event.get("company", "The warband"), r_name]
+			return "%s fulfilled their contract with %s with honour." % [event.get("company", "The army"), r_name]
 		"player_victory":
 			var at := String(event.get("at", ""))
 			var place_str := (" near %s" % Data.settlement(at)["name"]) if Data.SETTLEMENTS.has(at) else ""
-			return "%s crushed %s%s." % [event.get("company", "The warband"), event.get("enemy", "the enemy"), place_str]
+			return "%s crushed %s%s." % [event.get("company", "The army"), event.get("enemy", "the enemy"), place_str]
 		"battle_fought":
 			return "Your company %s near %s: %d of theirs fell, %d of yours." % ["won a battle" if bool(event.get("won", false)) else "was beaten",
 				Data.settlement(String(event["at"]))["name"], int(event.get("killed", 0)), int(event.get("lost", 0))]
@@ -884,12 +884,12 @@ func _activity_text(event: Dictionary) -> String:
 		"achievement":
 			return "The company earned a name: %s. %s" % [event.get("title", ""), event.get("text", "")]
 		"job_completed":
-			return "%s completed the contract '%s'." % [event.get("company", "The warband"), event.get("title", "Contract")]
+			return "%s completed the contract '%s'." % [event.get("company", "The army"), event.get("title", "Contract")]
 		"fief_granted":
 			var s_id: String = String(event.get("settlement", ""))
 			var s_name := String(Data.settlement(s_id)["name"]) if Data.SETTLEMENTS.has(s_id) else "a fief"
 			return "%s was granted lordship of %s as a vassal of the %s." % [
-				event.get("company", "The warband"),
+				event.get("company", "The army"),
 				s_name,
 				Data.FACTIONS.get(event.get("realm", ""), {}).get("name", "crown")
 			]
@@ -1074,7 +1074,7 @@ static func pace(men: int, horse: int = 0, wounded: int = 0) -> float:
 	return m
 
 
-## A party's pace right now. Your company's is your own warband's; a lord marching in a
+## A party's pace right now. Your company's is your own army's; a lord marching in a
 ## campaign army keeps the whole army's.
 func party_pace(p: Party) -> float:
 	if _pace_hour != hour:
@@ -1651,7 +1651,7 @@ func seat_of(l: Dictionary) -> String:
 	return capital_of(String(l["realm"]))
 
 
-## A lord's warband at full strength: squads by his renown, more of them trained as his
+## A lord's army at full strength: squads by his renown, more of them trained as his
 ## renown grows, under captains of his people.
 func _lord_army(l: Dictionary) -> Array:
 	var out := []
@@ -1687,7 +1687,7 @@ func _lord_army(l: Dictionary) -> Array:
 	return out
 
 
-## The lord rides out from `at` with his warband.
+## The lord rides out from `at` with his army.
 func _lord_takes_field(l: Dictionary, at: String) -> void:
 	if at == "":
 		return
@@ -1906,7 +1906,7 @@ func call_gathering(realm: String, reason: String, place: String = "", kind: Str
 
 
 ## Whether a lord could ride to a gathering: in the field, not on campaign or under your
-## orders, not raiding or chasing, and with enough of their warband to spare the time.
+## orders, not raiding or chasing, and with enough of their army to spare the time.
 func _free_to_gather(l: Dictionary) -> bool:
 	if String(l.get("state", "")) != "field":
 		return false
@@ -2185,7 +2185,7 @@ func _chase(l: Dictionary, p: Party) -> bool:
 	return true
 
 
-## What a lord does next. He goes home when his warband is spent or his purse is empty;
+## What a lord does next. He goes home when his army is spent or his purse is empty;
 ## otherwise he weighs defending his realm's villages, hunting bandits, raiding the enemy
 ## and patrolling, by his bearing.
 func _think_lord(l: Dictionary, p: Party) -> void:
@@ -2239,7 +2239,7 @@ func _think_lord(l: Dictionary, p: Party) -> void:
 			var score := 3.0 + (2.0 if bearing == Lords.HONORABLE else 0.0) - h * 0.05
 			if score > float(best[2]):
 				best = ["hunt", str(b.id), score]
-	# Raid: an enemy village not yet burned, if his warband is strong enough.
+	# Raid: an enemy village not yet burned, if his army is strong enough.
 	if men >= full * 0.7:
 		var reach := Lords.RAID_HOURS_AWAY * (1.5 if bearing == Lords.DARING else (0.4 if bearing == Lords.CAUTIOUS else 1.0))
 		for v in Data.SETTLEMENTS:
@@ -2295,7 +2295,7 @@ func _follow_order(l: Dictionary, p: Party) -> bool:
 		l.erase("order")
 		return false
 	var men := men_of(p.army)
-	# A spent warband goes home to refill whatever it was told.
+	# A spent army goes home to refill whatever it was told.
 	if men < int(l["full"]) * Lords.REFILL_BELOW and seat_of(l) != "":
 		return false
 	match String(order.get("kind", "")):
@@ -2484,7 +2484,7 @@ func _burn(l: Dictionary, village: String) -> void:
 
 ## A day's money. Each realm takes in its places' dues and pays its lords' wages; a lord
 ## whose realm can't pay him pays from his own purse, and one who can't pay at all loses
-## men, as your warband does. A lord resting at his seat refills his squads.
+## men, as your army does. A lord resting at his seat refills his squads.
 func _lords_day() -> void:
 	for realm in realms:
 		var income := 0
@@ -2749,7 +2749,7 @@ func dissolve_crown() -> Array:
 
 
 ## A day's recruits for a lord at his seat, as many as his purse allows, up to his
-## warband's full strength. Squads cut down to nothing are raised again.
+## army's full strength. Squads cut down to nothing are raised again.
 func _refill(l: Dictionary, army: Array) -> void:
 	var budget := int(ceil(int(l["full"]) * Lords.REFILL_PER_DAY))
 	if men_of(army) < int(l["full"]) * 0.5 and army.size() < Lords.squads_for(int(l["renown"])):
@@ -3262,7 +3262,7 @@ func lose_encounter() -> void:
 		b.grace_until = hour + GRACE_HOURS
 
 
-## Where your warband regroups: your people's capital, wherever their realm now rules from
+## Where your army regroups: your people's capital, wherever their realm now rules from
 ## (or where it first did, if it holds nothing).
 func home() -> String:
 	var realm := ""

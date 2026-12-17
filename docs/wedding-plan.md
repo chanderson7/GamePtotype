@@ -158,7 +158,7 @@ This happens inline in the romance talk, right after the confirmation:
   - **Host:** her house head, unless their realm is at war with you.
   - **Lords:** up to 3 who have met you, have Regard ≥ 20, aren't at war with you or the host, and aren't captive.
   - **Crown lords:** if you are crowned, up to 3 sworn crown lords.
-  - **Captains:** all living captains in your warband.
+  - **Captains:** all living captains in your army.
   - **The host realm's ruler:** comes if they are already a guest; otherwise they send a gift line if their Regard is ≥ 0.
   - **Who stayed away:** at most one hostile lord is named.
 - **Regard:** +10 for the host and +5 for each other lord who came, once.

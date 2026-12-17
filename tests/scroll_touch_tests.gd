@@ -35,7 +35,7 @@ func _run() -> void:
 		await process_frame
 		var scroll := _scroll_of(scene)
 		if scroll == null:
-			check(false, "the Warband %s tab has a scrolling page" % tab)
+			check(false, "the Army %s tab has a scrolling page" % tab)
 			continue
 		var cards := 0
 		var buttons := 0

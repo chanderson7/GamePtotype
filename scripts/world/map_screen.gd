@@ -87,7 +87,7 @@ var _save_clock := 0.0
 const AUTOSAVE_EVERY := 30.0
 ## Seconds since the map opened, for anything that moves on its own.
 var _clock := 0.0
-## Presentation-only contact left by the moving warband: dust, footsteps or wake.
+## Presentation-only contact left by the moving army: dust, footsteps or wake.
 var _travel_marks: Array = []
 var _contact_position := Vector2(INF, INF)
 var _contact_distance := 0.0
@@ -110,8 +110,8 @@ var _toast_tween: Tween
 var _talk = null
 ## Your crown's screen while it's open, or null.
 var _kingdom = null
-## The Warband button, which counts the talks waiting at the fire.
-var _warband_btn: Button
+## The Army button, which counts the talks waiting at the fire.
+var _army_btn: Button
 var _talks_waiting := -1
 var _badge_hour := -1
 ## Why the last friendly lord stopped you ("first", "news", "army").
@@ -139,10 +139,10 @@ var _pinned_sig := ""
 var _pinned_hour := -1
 var _pinned_for := ""
 var speed_button: Button
-var warband_button: Button
+var menu_button: Button
 var status_progress: ProgressBar
 var day_icon: TextureRect
-## Bottom of the screen, in thumb reach: the Warband, and pause / play / fast.
+## Bottom of the screen, in thumb reach: the Army, and pause / play / fast.
 var bottom_bar: Control
 var pause_button: Button
 var play_button: Button
@@ -367,10 +367,10 @@ func _process(delta: float) -> void:
 			"lord_sworn":
 				Scenes.ribbon("%s swears to your crown" % String(e.get("lord", "A lord")), "", "crown", "")
 			"lord_slain":
-				if String(e.get("by", "")) == "Your warband":
+				if String(e.get("by", "")) == "Your army":
 					Scenes.ribbon("%s is slain" % String(e.get("lord", "A lord")), "By your company's hand.", "skull", "")
 			"lord_captured":
-				if String(e.get("captor", "")) == "Your warband":
+				if String(e.get("captor", "")) == "Your army":
 					Scenes.ribbon("%s is your captive" % String(e.get("lord", "A lord")), "", "lock", "")
 			"siege_started":
 				var besieged := String(e.get("target", ""))
@@ -716,20 +716,20 @@ func _build_hud() -> void:
 		badge.add_theme_stylebox_override("pressed", _pill_box(Style.PANEL.darkened(0.1)))
 		resource_buttons[key] = badge
 		resource_row.add_child(badge)
-	warband_button = _button("", _on_menu)
-	warband_button.name = "MenuButton"
-	warband_button.tooltip_text = "Menu"
-	warband_button.icon = Widgets.icon("menu")
-	warband_button.expand_icon = true
-	warband_button.add_theme_constant_override("icon_max_width", 30)
-	warband_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_button = _button("", _on_menu)
+	menu_button.name = "MenuButton"
+	menu_button.tooltip_text = "Menu"
+	menu_button.icon = Widgets.icon("menu")
+	menu_button.expand_icon = true
+	menu_button.add_theme_constant_override("icon_max_width", 30)
+	menu_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# A full touch target in height; the row of pills stays as wide as it was.
-	warband_button.custom_minimum_size = Vector2(64, Style.TOUCH)
-	resource_row.add_child(warband_button)
+	menu_button.custom_minimum_size = Vector2(64, Style.TOUCH)
+	resource_row.add_child(menu_button)
 	# Unread letters, counted on the menu button.
 	unread_badge = Widgets.count_badge(0, "UnreadBadge")
 	unread_badge.position = Vector2(34, -6)
-	warband_button.add_child(unread_badge)
+	menu_button.add_child(unread_badge)
 	# Row two: what the company is doing (with how far along), then chips for what's
 	# pressing: a chaser, supplies running low, captives in your train.
 	var row := HBoxContainer.new()
@@ -788,7 +788,7 @@ func _build_hud() -> void:
 	pinned_chip.add_child(pin_row)
 	hud.add_child(pinned_chip)
 
-	# In thumb reach at the bottom: the Warband, and the clock's controls.
+	# In thumb reach at the bottom: the Army, and the clock's controls.
 	bottom_bar = MarginContainer.new()
 	bottom_bar.name = "TimeControls"
 	bottom_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -801,9 +801,9 @@ func _build_hud() -> void:
 	var brow := HBoxContainer.new()
 	brow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_bar.add_child(brow)
-	var camp := _button("Warband", _on_warband)
-	camp.name = "WarbandButton"
-	_warband_btn = camp
+	var camp := _button("Army", _on_army)
+	camp.name = "ArmyButton"
+	_army_btn = camp
 	camp.icon = Widgets.icon("company")
 	camp.expand_icon = true
 	camp.add_theme_constant_override("icon_max_width", 30)
@@ -1203,7 +1203,7 @@ func _open_here() -> void:
 		_close_sheet()
 		return
 	_selected = id
-	var buttons := [["Enter", _on_enter, true, "inside"], ["Wait %dh" % WAIT_HOURS, _on_wait, false, "revert"], ["Warband", _on_warband, false, "company"], ["Close", _close_sheet]]
+	var buttons := [["Enter", _on_enter, true, "inside"], ["Wait %dh" % WAIT_HOURS, _on_wait, false, "revert"], ["Army", _on_army, false, "company"], ["Close", _close_sheet]]
 	var wedding_here := GameState.wedding_can_begin() and String(GameState.wedding()["place"]) == id
 	var feast_here := GameState.wedding_feast_here() and String(GameState.wedding()["place"]) == id
 	if wedding_here or feast_here:
@@ -1481,7 +1481,7 @@ func _pass_line(p) -> String:
 
 ## Whether the waiting message only passes over the map (what a battle you watched left to
 ## say), rather than coming up on a card: not when it has releases or oaths to group, and
-## not when the warband is gone.
+## not when the army is gone.
 func _notice_passes() -> bool:
 	return GameState.map_notice_passing and GameState.map_notice != "" and GameState.map_notice_items.is_empty() \
 		and GameState.total_men() > 0 and GameState.desertion_warning == "" and EventCards.split(GameState.map_cards)[0].is_empty()
@@ -2208,7 +2208,7 @@ func _open_notice(text: String, title: String = "", items: Array = [], cards: Ar
 			_open_desertion_warning()
 			return
 	if GameState.total_men() == 0:
-		_show_sheet("notice", "Your warband is gone", text + " Raise a new one to ride again.",
+		_show_sheet("notice", "Your army is gone", text + " Raise a new one to ride again.",
 			[["New campaign", _on_new_campaign, true, "plus"]])
 		return
 	# Only releases and oaths to tell: name the sheet for them, not for a battle.
@@ -2437,7 +2437,7 @@ func _on_menu() -> void:
 	sheet_extra.add_child(grid)
 	var men: int = GameState.total_men()
 	var companies: int = GameState.army.size()
-	grid.add_child(_menu_card("Warband", "company", "", _on_warband, 0, [["men", Widgets.thousands(men)], ["company", str(companies)]]))
+	grid.add_child(_menu_card("Army", "company", "", _on_army, 0, [["men", Widgets.thousands(men)], ["company", str(companies)]]))
 	var open: int = GameState.commitments().size()
 	grid.add_child(_menu_card("Journal", "journal", "" if open > 0 else "Nothing pending", _open_journal, 0, [["objective", str(open)]] if open > 0 else []))
 	var unread: int = world.social.unread_letters_count() if world.social != null else 0
@@ -3080,8 +3080,8 @@ func _open_recommendation() -> void:
 		"band":
 			if world.party(int(rec.get("party", -1))) != null:
 				buttons.append(["Show on map", _focus_party.bind(int(rec.get("party", -1))), true, "mappin"])
-		"warband":
-			buttons.append(["Warband", _on_warband, true, "company"])
+		"army":
+			buttons.append(["Army", _on_army, true, "company"])
 	buttons.append(["Close", _close_sheet])
 	_show_sheet("recommendation", String(rec.get("title", "Next step")), String(rec.get("body", "")), buttons, "", "objective")
 
@@ -3391,7 +3391,7 @@ func _on_home() -> void:
 	Scenes.go("res://scenes/title.tscn")
 
 
-func _on_warband() -> void:
+func _on_army() -> void:
 	GameState.save_game()
 	Scenes.go("res://scenes/main_menu.tscn")
 
@@ -3832,14 +3832,14 @@ func _on_new_campaign() -> void:
 	Scenes.go("res://scenes/new_campaign.tscn")
 
 
-## A red count on the Warband button while talks wait at the fire.
+## A red count on the Army button while talks wait at the fire.
 func _refresh_talks_badge() -> void:
-	if _warband_btn == null:
+	if _army_btn == null:
 		return
 	var n: int = GameState.new_bond_talks().size()
 	if n != _talks_waiting:
 		_talks_waiting = n
-		var badge := _warband_btn.get_node_or_null("TalksBadge") as PanelContainer
+		var badge := _army_btn.get_node_or_null("TalksBadge") as PanelContainer
 		if badge != null:
 			(badge.get_node("Count") as Label).text = str(n)
 			badge.visible = n > 0
@@ -3867,7 +3867,7 @@ func _refresh_hud() -> void:
 			b.add_theme_color_override(state, Color.WHITE)
 	bottom_bar.visible = not _sheet_open()
 	var modal := _sheet in ["encounter", "notice", "warning"]
-	warband_button.disabled = modal
+	menu_button.disabled = modal
 	for b in [pause_button, play_button, fast_button]:
 		b.disabled = modal or _sheet == "menu"
 	for badge in resource_buttons.values():
