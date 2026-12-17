@@ -4,8 +4,11 @@ Everything App Store Connect asks for version 1.0, ready to paste, in the order 
 character limits are App Store Connect's own, and every count here has been checked. Placeholders in
 CAPITALS are for you to fill in.
 
-The one thing still needed from a Mac is a build. Run `tools/testflight.sh` (see
-`docs/testflight-setup.md`), then pick that build on the version page.
+Two things are still needed. First, a build from a Mac: run `tools/testflight.sh` (see
+`docs/testflight-setup.md`), then pick that build on the version page. Second, the three
+in-app purchases: create them in App Store Connect from [In-app purchases](#in-app-purchases)
+below. The game is free to download and whole as the Vardish. The Kharzani and the Ryumon are
+one-time purchases.
 
 ## App Information
 
@@ -32,7 +35,7 @@ The game reports its version as **1.0**: that is `application/config/version` in
 
 > Raise an army and lead it in battle, on a phone, with one thumb.
 >
-> Vaskaria is a medieval sandbox across the Three Realms. Pick one of three peoples (the Vardish of the northern keeps, the Kharzani of the desert cities, the Ryumon of the isles), hire your first companies, and ride out. Where you go, whom you serve and whom you fight is up to you.
+> Vaskaria is a medieval sandbox across the Three Realms. Begin as the Vardish of the northern keeps, hire your first companies, and ride out. Where you go, whom you serve and whom you fight is up to you.
 >
 > REAL-TIME SQUAD BATTLES
 > Command your companies on a field you can read at a glance. Shield walls, braced spears, volleys, flank charges: tap a company to order it, send the whole army forward or hold it with a single tap, and hold the tab at the field's edge to slow time while you think. Ground matters. Hills, woods, fords and narrow passes change who wins.
@@ -47,7 +50,10 @@ The game reports its version as **1.0**: that is `application/config/version` in
 > Court, befriend or ignore the people you meet. Share stories at the fire, dance at feasts, and if it comes to it, marry and found a house. Romance invitations can be turned off in Settings.
 >
 > MADE FOR IPHONE
-> Plays in portrait, one-handed. No account, no ads, no internet needed. Your campaign saves as you go, and a battle interrupted by a call picks up where you left it.
+> Plays in portrait, one-handed. No account, no ads, and no internet needed to play. Your campaign saves as you go, and a battle interrupted by a call picks up where you left it.
+>
+> FREE, AND WHOLE AS THE VARDISH
+> The whole game is free as the Vardish: the full map, every lord, contracts, fiefs and the crown, with no ads, timers or energy. Two more peoples can be bought once and kept: the Kharzani of the desert cities and the Ryumon of the isles, each alone or both together for less. Each lets you begin a campaign at its own capital, with its own company, captains and banner. Nothing for sale makes a battle easier or buys silver, and every people's campaign plays the same world.
 
 **Keywords** (100 allowed, this one is 99; commas, no spaces). The name and subtitle are already searchable, so their words ("Vaskaria", "battles", "Three Realms") are left out. App Review doesn't allow other games' names here, so there are none.
 
@@ -73,9 +79,13 @@ The game reports its version as **1.0**: that is `application/config/version` in
 
 Choose the build that `tools/testflight.sh` uploaded. It shows up about 10 to 30 minutes after the upload, once Apple has processed it. You won't be asked about export compliance: the build's `ITSAppUsesNonExemptEncryption` is `false`, because the game uses no encryption.
 
-### Game Center, In-App Purchases
+### Game Center
 
-Leave both off; the game has neither.
+Leave it off; the game doesn't use it.
+
+### In-App Purchases and Subscriptions
+
+Once the three products below are **Ready to Submit**, add all three here. A first in-app purchase is reviewed together with an app version, so they go with this one.
 
 ### App Review Information
 
@@ -83,25 +93,51 @@ Leave both off; the game has neither.
 - **Contact:** your first and last name, a phone number and an email address. These are for Apple only, never shown to players.
 - **Notes:**
 
-> Vaskaria is a single-player game that works entirely offline. There is no sign-in, no purchase and no account. To reach a battle quickly: on Home, tap "Begin as the Vardish", then "Lead the Vardish", then "Skip tutorial"; on the map, ride at a bandit band near your town and, when it stops you, choose Fight. In the battle, tap Auto-place, then Fight. Settings › Credits & licences lists the engine's, the music's and the fonts' licences.
+> Vaskaria is a single-player game that works offline, with no sign-in or account. The whole game is free as the Vardish. The two in-app purchases (non-consumable) let a player begin a new campaign as the Kharzani or the Ryumon; the bundle gives both.
+>
+> To find the purchases: on Home, scroll down to the Kharzani card (it has a lock and its price) and tap it. The big button then reads "Unlock the Kharzani", and tapping it opens the Kharzani's sheet, with Buy, Both peoples and Restore purchases. The Ryumon card works the same way. After a purchase, the button reads "Begin as the Kharzani". With a campaign under way, the same sheets open from Home › New campaign, where a locked people's button reads "Unlock the Kharzani · $3.99". Restore purchases is also in Settings, under Peoples.
+>
+> To reach a battle quickly: on Home, tap "Begin as the Vardish", then "Lead the Vardish", then "Skip tutorial". On the map, ride at a bandit band near your town and, when it stops you, choose Fight. In the battle, tap Auto-place, then Fight. Settings › Credits & licences lists the engine's, the music's and the fonts' licences.
 
 ### Version Release
 
 For a first launch, **Manually release this version** is the safer choice: approval then doesn't put the game on sale until you press Release.
 
+## In-app purchases
+
+Create them under **Vaskaria › Monetization › In-App Purchases › +**. All three are **Non-Consumable**, because a people is bought once and kept, and Restore brings it back on a new iPhone. The product IDs must be typed exactly as here, because the game looks the products up by them (`scripts/data/products.gd`). A product ID can never be used again, even after it is deleted.
+
+| Reference name (64) | Product ID | Price (US) | Display name (30) | Description (45) |
+| --- | --- | --- | --- | --- |
+| The Kharzani | `vaskaria.people.kharzani` | $3.99 | The Kharzani (12) | Begin a campaign as the Kharzani, at Khalun (43) |
+| The Ryumon | `vaskaria.people.ryumon` | $3.99 | The Ryumon (10) | Begin a campaign as the Ryumon, at Kurogane (43) |
+| Both Peoples | `vaskaria.people.both` | $5.99 | Both Peoples (12) | The Kharzani and the Ryumon, for less (37) |
+
+For each one:
+
+- **Availability:** all countries or regions, the same as the app.
+- **Price schedule:** choose the US price in the table as the base; Apple sets the other countries' prices from it.
+- **Family Sharing:** turn it on if you like. A family member then gets the people too, and the game needs nothing more for it. It can't be turned off again later.
+- **App Store localization (English (U.S.)):** the display name and description from the table.
+- **Review screenshot:** `store/iap/kharzani.jpg` for the Kharzani and for Both Peoples (its sheet shows both buttons), and `store/iap/ryumon.jpg` for the Ryumon. To take them again: `FPS=5 tools/trailer/record.sh iap_kharzani 4 store` (and `iap_ryumon`), then save the last frame in `/tmp/vaskaria-trailer/clips/iap_kharzani/` as JPEG.
+- **Review notes:** "Unlocks beginning a new campaign as this people. On Home, tap the people's card (it shows a lock and the price), then the Unlock button, to open its sheet with Buy and Restore purchases."
+
+The status should then read **Ready to Submit**. Until all three are created and the Paid Apps Agreement is active, the game still plays, and its Buy buttons say the App Store hasn't answered. In a TestFlight build, purchases go through Apple's sandbox, so nothing is charged.
+
+The App Store adds the "In-App Purchases" label to the product page by itself. Products can be promoted on the product page later, but nothing here needs that.
+
 ## Pricing and Availability
 
-- **Price:** your call.
-  - **Free:** needs only the Free Apps Agreement, which every account already has.
-  - **Paid upfront:** needs no code. It does need the Paid Apps Agreement, plus your bank and tax details, in App Store Connect › Business.
-  - **In-app purchases:** need a StoreKit plugin first (`docs/paid-features-plan.md`).
+- **Price:** **Free** (USD 0). The game earns from the in-app purchases above.
+- **Paid Apps Agreement:** needed for any in-app purchase, even in TestFlight. Accept it, and fill in your bank account and tax forms, in App Store Connect › Business. It has to show **Active**.
+- **Small Business Program:** apply at developer.apple.com/app-store/small-business-program. Apple's commission is then 15% instead of 30%, while the account earns under $1 million a year.
 - **Availability:** every country or region except **China mainland**. A game on the China mainland store needs China's government game licence and an ICP filing. Without China mainland in the list, its AIGC and Security Assessment declarations (the banners at the top of App Store Connect) don't hold the game back anywhere else.
 - **Apple silicon Macs and Apple Vision Pro:** untick both. The game is built and tested for iPhone in portrait.
 
 ## App Privacy
 
 - **Privacy Policy URL:** https://vaskaria.netlify.app/privacy.html, the website's copy of `store/privacy-policy.html`.
-- **Data collection:** choose **No, we do not collect data from this app** ("Data Not Collected"). The game has no networking, accounts, analytics, ads or tracking.
+- **Data collection:** choose **No, we do not collect data from this app** ("Data Not Collected"). The game has no accounts, analytics, ads or tracking. Purchases go through Apple's StoreKit: the game learns only which peoples an Apple Account owns, keeps that on the iPhone, and sends it nowhere. Purchase data that only Apple handles doesn't count as collected by the app.
 - The build's privacy manifest says the same: in `export_presets.cfg`, every `privacy/collected_data/*` is off and there are no tracking domains. Its "required reason" entries cover Godot's own use of file timestamps, system boot time and disk space.
 
 ## App Compliance

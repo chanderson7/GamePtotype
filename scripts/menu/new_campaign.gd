@@ -1,5 +1,7 @@
 ## Choose your people: one card per culture. Tapping one starts the campaign at that
 ## culture's capital. The card is the same one Home shows the first time (people_card).
+## A paid people not yet bought keeps its card in full colour, with a lock and its price:
+## its button opens the People sheet instead of beginning.
 extends Control
 
 const Style = preload("res://scripts/ui/style.gd")
@@ -9,6 +11,8 @@ const Heraldry = preload("res://scripts/ui/heraldry.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const Page = preload("res://scripts/ui/menu_page.gd")
 const SettlementVista = preload("res://scripts/ui/settlement_vista.gd")
+const Products = preload("res://scripts/data/products.gd")
+const PeopleSheet = preload("res://scripts/menu/people_sheet.gd")
 
 ## What each people does best, as icons with a word: the shape of their army.
 const STRENGTHS := {
@@ -67,6 +71,7 @@ static func people_card(culture: String, vista_height: float = 220.0) -> PanelCo
 		scene.name = "CapitalScene_%s" % culture
 		v.add_child(scene)
 	var head := HBoxContainer.new()
+	head.name = "Head"
 	head.add_theme_constant_override("separation", 14)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(head)
@@ -93,7 +98,35 @@ static func people_card(culture: String, vista_height: float = 220.0) -> PanelCo
 	strengths.name = "Strengths"
 	strengths.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(strengths)
+	mark_locked(panel, culture)
 	return panel
+
+
+## A paid people not yet owned wears a brass lock with its price at the top right of its
+## card; once owned, the lock is gone and the card is as any other.
+static func mark_locked(panel: PanelContainer, culture: String) -> void:
+	var head := panel.get_node_or_null("Body/Head")
+	if head == null:
+		return
+	var old := head.get_node_or_null("LockChip")
+	if old != null:
+		head.remove_child(old)
+		old.queue_free()
+	if Store.owned_people(culture):
+		return
+	var chip := Widgets.chip(Store.price(Products.for_people(culture)), Style.BRASS, "", "lock", true)
+	chip.name = "LockChip"
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.tooltip_text = "Locked"
+	head.add_child(chip)
+
+
+## The words on a people's button: lead them, or (locked) unlock them, at the store's price.
+static func go_text(culture: String) -> String:
+	var people := String(Cultures.info(culture)["people"])
+	if Store.owned_people(culture):
+		return "Lead the %s" % people
+	return Store.price_label("Unlock the %s" % people, Products.for_people(culture))
 
 
 ## Light a people card (brass edge) or not.
@@ -157,7 +190,7 @@ func _ready() -> void:
 		var card := people_card(c)
 		var go := Button.new()
 		go.name = "Lead_%s" % c
-		go.text = "Lead the %s" % Cultures.info(c)["people"]
+		go.text = go_text(c)
 		go.icon = Widgets.icon("advance")
 		go.custom_minimum_size = Vector2(0, Style.TOUCH)
 		Style.make_primary(go)
@@ -173,6 +206,19 @@ func _ready() -> void:
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(bar)
+	# A purchase or restore that lands while this screen is up (or a price that arrives).
+	Store.changed.connect(_refresh_cards)
+	Store.prices_changed.connect(_refresh_cards)
+
+
+## The locks and buttons as the Store now stands.
+func _refresh_cards() -> void:
+	for c in Cultures.ORDER:
+		var go := find_child("Lead_%s" % c, true, false) as Button
+		if go == null:
+			continue
+		go.text = go_text(c)
+		mark_locked(go.get_parent().get_parent() as PanelContainer, c)
 
 
 ## A setting with its name and a note on the left, its switch on the right.
@@ -220,6 +266,10 @@ func _show_mode() -> void:
 
 func _on_pick(culture: String) -> void:
 	if _starting:
+		return
+	# The one gate: a paid people not yet owned opens its sheet instead.
+	if not bool(Store.can_begin_as(culture)["ok"]):
+		PeopleSheet.open(self, culture, _refresh_cards)
 		return
 	_starting = true
 	GameState.new_campaign(culture)

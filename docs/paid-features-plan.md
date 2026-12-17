@@ -1,11 +1,56 @@
 # Vaskaria: the paid features plan
 
 - **Date:** 2026-11-04
-- **Status:** proposed. Nothing here is built.
+- **Status:** the two paid peoples are built (packages A and B, December 2026); C to F are
+  still proposals. See [What is built](#what-is-built) just below.
 - **Model in one line:** the game is free to download and whole as the Vardish. The Kharzani
   and the Ryumon are paid peoples, each a different home, cast, army and opening in the same
   Three Realms. Everything sold is a one-time purchase that restores on a new phone. Nothing sold
   makes a battle easier, saves a captain, or buys silver.
+
+## What is built
+
+As of December 2026 the store, the gate and its screens are in the game and tested
+(`tests/store_tests.gd`). The opening stories, people's deeds, rosters, painted plates,
+Heraldry & Regalia and the Chronicler's Edition (packages C to F) are not; the people sheet
+promises only what exists.
+
+| Product | App Store product ID | Price | Unlocks |
+| --- | --- | --- | --- |
+| The Kharzani | `vaskaria.people.kharzani` | $3.99 | Beginning a campaign as the Kharzani |
+| The Ryumon | `vaskaria.people.ryumon` | $3.99 | Beginning a campaign as the Ryumon |
+| Both peoples | `vaskaria.people.both` | $5.99 | Both of the above |
+
+All three are **non-consumable**. App Store product IDs allow only letters, digits, `_` and
+`.`, so the IDs are not suffixes of the bundle ID as first planned below.
+
+- **Data:** `scripts/data/products.gd` (IDs, list prices, the sheet's pitch lines).
+- **Store:** `scripts/store/store.gd`, autoload `Store`. It keeps the owned set in
+  `user://entitlements.json`, so a phone opened offline still knows what it owns. Its
+  backend is chosen at launch:
+  - `store_ios.gd` on iPhone: StoreKit 2 through
+    [GodotApplePlugins](https://github.com/xibbon/GodotApplePlugins) (MIT; SwiftGodot,
+    prebuilt for Godot 4.7). Products, purchases, verified transactions, refunds, and
+    Restore (`AppStore.sync`). It is the only file that knows the plugin; it reaches it by
+    class name, so the project opens and runs without the plugin present.
+  - `store_dev.gd` in the editor and debug builds: buying succeeds at once.
+    `--own=all` and `--own=none` on the command line set the owned set for screenshots.
+  - `store_open.gd` in any other export (a desktop build): every people open, no store.
+- **The plugin** is not committed (about 110 MB). `tools/testflight.sh` downloads a pinned
+  release, checks its SHA-256, and puts it in `addons/` before exporting; `.gitignore` keeps
+  it out of git. The plugin needs iOS 17, so the export preset's minimum is now 17.0.
+- **The gate:** `Store.can_begin_as(culture)`. Home's Begin button and New campaign's people
+  cards ask it; `GameState.new_campaign` does not, so saves and tests are never blocked.
+- **Screens:**
+  - **Home and New campaign:** a locked people keeps its full-colour card with a brass lock
+    chip and its price. Home's button reads "Unlock the Kharzani · $3.99", and New
+    campaign's reads the same. Either one opens the people sheet.
+  - **The people sheet** (`scripts/menu/people_sheet.gd`): the capital's vista, what you
+    get, "Everything else is already yours…", Buy, Both peoples (only while neither is
+    owned), and Restore purchases.
+  - **Settings › Peoples:** which peoples you can begin as, and Restore purchases.
+- **Not built from the plan:** the minor line under Home's Begin button (the bundle and
+  Restore are on the sheet instead), and the one nudge in Khalun and Kurogane.
 
 ## Why this model fits this game
 

@@ -142,11 +142,20 @@ This slice is the start of a campaign: pick a people, ride the map of the Three 
 - **Other sounds**: the snap and twang of crossbows, the whoosh of thrown javelins, horse archers loosing on the move, a fanfare when a chief's guard breaks or he falls, the river running through a ford and birds in a wood under the battle music, the rattle of the death roll's die and a bell when it lands on death; on the map, open-road wind, woods, water, night and settlement-edge ambience crossfade under foot or cavalry movement, with an alarm horn when bandits block the road and coins when you buy or hire.
 - **Feel**: screens fade into one another (a plain cut under Reduced motion), every button clicks and gives under your finger, map sheets and the battle result ease into view, and the title screen drifts over the map at dawn. Music and sound can each be switched off on the dedicated Settings page, alongside text size, reduced motion, screen shake and vibration (and full screen on a computer); the choices are kept on the device. A tap anywhere on a setting's row flips its switch. Escape, or a phone's back, closes the sheet on top or goes back a page, and on the map opens or closes the campaign menu.
 
+## What's free and what's paid
+
+The game is free to download, and whole as the Vardish: the full map, every lord, contracts, fiefs, the crown and its ending. The Kharzani and the Ryumon are one-time purchases ($3.99 each, or $5.99 for both, all non-consumable), each to *begin* a campaign as that people, from its own capital with its own company and captains. A Vardish company can still ride to Khalun or Kurogane, hire there and serve those crowns.
+
+- Only beginning is gated. A save of a paid people always loads, even on a phone that hasn't restored the purchase, and `GameState.new_campaign` itself is never gated (`Store.can_begin_as` is asked by Home and New campaign alone).
+- Nothing for sale touches a battle, silver, men or a captain's fate. No ads, timers or energy.
+- The products are in `scripts/data/products.gd`; the store is the `Store` autoload (`scripts/store/`), with a StoreKit 2 backend on iPhone and a dev backend everywhere else, where buying succeeds at once. Run with `-- --own=all` or `-- --own=none` to open or lock every people for that run.
+- The plan, and what's built of it: [`docs/paid-features-plan.md`](docs/paid-features-plan.md). Setting the products up in App Store Connect: `store/app-store-listing.md` › In-app purchases.
+
 ## Run it
 
 1. Download **Godot 4.7** (the standard build, not .NET) from [godotengine.org](https://godotengine.org/download).
 2. Open Godot, choose **Import**, and select `project.godot` in this folder.
-3. Press **Play** (F5). The window is phone-shaped; a mouse click works as a tap. You start at the title screen: New campaign, then choose your people.
+3. Press **Play** (F5). The window is phone-shaped; a mouse click works as a tap. You start at the title screen: New campaign, then choose your people. In the editor the paid peoples cost nothing: their Buy button unlocks them at once, and the choice is kept in `user://entitlements.json`.
 
 ## Put it on your iPhone
 
@@ -156,7 +165,7 @@ This slice is the start of a campaign: pick a people, ride the map of the Three 
 tools/testflight.sh
 ```
 
-It checks the Mac (macOS, Xcode, the iOS SDK, Godot and its export templates, the Team ID and bundle ID), exports the Xcode project from Godot, builds and signs it with Xcode, and uploads it to App Store Connect, with a new build number every run (the date and the minute). `--check` only checks, `--no-upload` leaves a signed `.ipa` in `build/ios-ipa/`, `--get-templates` downloads Godot's export templates, `--version 1.0.1` sets the version players see. Or double-click `tools/Build and Upload Vaskaria.command`, which fetches the project into `~/Vaskaria` first. The one-time setup, and what to do when a step fails, are in [`docs/testflight-setup.md`](docs/testflight-setup.md).
+It checks the Mac (macOS, Xcode, the iOS SDK, Godot and its export templates, the Team ID and bundle ID), fetches the StoreKit plugin into `addons/` (pinned and checksummed, not in git), exports the Xcode project from Godot, builds and signs it with Xcode, and uploads it to App Store Connect, with a new build number every run (the date and the minute). `--check` only checks, `--no-upload` leaves a signed `.ipa` in `build/ios-ipa/`, `--get-templates` downloads Godot's export templates, `--version 1.0.1` sets the version players see. Or double-click `tools/Build and Upload Vaskaria.command`, which fetches the project into `~/Vaskaria` first. The one-time setup, and what to do when a step fails, are in [`docs/testflight-setup.md`](docs/testflight-setup.md).
 
 **By hand, onto your own phone** (a free Apple ID is enough for that):
 
@@ -168,10 +177,10 @@ The project uses the Compatibility renderer, which also runs in the iOS Simulato
 
 What the iOS preset already sets for the App Store:
 
-- **iPhone only** (`targeted_device_family=0`), iOS 15 and up. An iPad still runs it, in its iPhone window.
+- **iPhone only** (`targeted_device_family=0`), iOS 17 and up (the StoreKit plugin needs 17). An iPad still runs it, in its iPhone window.
 - **The version** comes from `application/config/version` in `project.godot` (the preset's own short version is left empty), and Settings shows it at the bottom, for bug reports. `tools/testflight.sh` gives every upload a new build number by itself; exporting by hand, raise the preset's **Version** (the build number) for every upload.
 - **Encryption:** `ITSAppUsesNonExemptEncryption` is false in the Info.plist, so an upload doesn't stop to ask.
-- **Privacy:** the privacy manifest declares no data collected and no tracking (the game has no networking); App Store Connect still wants a privacy-policy page, which can say exactly that.
+- **Privacy:** the privacy manifest declares no data collected and no tracking (the game's only connection is the App Store's, through StoreKit); App Store Connect still wants a privacy-policy page, which can say exactly that.
 - **What ships:** no preset exports `docs/`, `tests/` or `tools/`, nor a `scratchpad/` or `build/` folder left in the project (the game's data is about 36 MB).
 - **Developer options** (the performance readout and the test battle in Settings) and `-- --autoplay` exist in debug builds only, never in a release export.
 - **Licences:** Settings › Credits & licences shows Godot's notice, every engine part's licence and the fonts' (`assets/fonts/OFL.txt`, which every preset ships).
@@ -247,6 +256,8 @@ The rules don't touch the screen, in battles and on the map alike, so both sims 
 ## Tests
 
 For menu navigation, tutorial opt-in and replay, first-bond save behavior, resource controls and desertion warnings, run `godot --headless --path . --script res://tests/menu_tests.gd`. It uses a temporary preferences file and does not save its test campaign.
+
+For the store and the paid peoples (prices, the gate, buying, the bundle, refunds, restore, the owned set across a restart, and the lock chips, people sheet and Settings row they drive), run `godot --headless --path . --script res://tests/store_tests.gd`. It uses a temporary entitlements file.
 
 From the project folder:
 

@@ -29,6 +29,11 @@ func _run() -> void:
 	sound.settings_path = scratch.path_join("vaskaria-menu-test-%d.cfg" % OS.get_process_id())
 	# Saves of the machine's own campaigns must not change what a fresh Home shows.
 	SaveSlots.dir = "user://menu_test_saves_%d" % OS.get_process_id()
+	# Every people owned, so Home and New campaign begin any of them (the locks are
+	# store_tests.gd's), whatever this machine's own entitlements file says.
+	var store = root.get_node("Store")
+	store.use_file(scratch.path_join("vaskaria-menu-entitlements-%d.json" % OS.get_process_id()))
+	store.grant("vaskaria.people.both")
 	sound.set_music_on(true)
 	sound.set_sounds_on(true)
 	sound.set_illustrations(true)
@@ -361,6 +366,7 @@ func _run() -> void:
 	SaveSlots.clear()
 	DirAccess.remove_absolute(SaveSlots.dir)
 	print("Menu failures: %d" % failures)
+	DirAccess.remove_absolute(root.get_node("Store").path)
 	quit(1 if failures else 0)
 
 ## The veteran promotion: tapping a role only picks it, Promote makes it, and a role

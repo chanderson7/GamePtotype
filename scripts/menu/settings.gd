@@ -4,15 +4,24 @@ const Page = preload("res://scripts/ui/menu_page.gd")
 const Style = preload("res://scripts/ui/style.gd")
 const Widgets = preload("res://scripts/ui/widgets.gd")
 const SaveSlots = preload("res://scripts/save_slots.gd")
+const Cultures = preload("res://scripts/data/cultures.gd")
+const Products = preload("res://scripts/data/products.gd")
 ## Room for the bottom bar under the page, above the safe area.
 const BAR_ROOM := 124.0
 
 ## Whether the developer options are shown (they also show while the readout is on).
 var _dev_open := false
+## What the last restore said, under its button.
+var _store_message := ""
 
 
 func _ready() -> void:
 	_build()
+	Store.changed.connect(_build)
+	Store.restore_finished.connect(func(ok: bool, message: String):
+		_store_message = message if not ok else ("Restored." if not Store.owned_peoples().is_empty()
+			else "Nothing to restore: this Apple account hasn't bought a people.")
+		_build())
 
 
 func _build() -> void:
@@ -77,6 +86,7 @@ func _build() -> void:
 			else "Save your own from the campaign menu (up to %d). The game also keeps one before each battle and one when you enter a settlement." % SaveSlots.MAX_OWN, Style.SMALL)
 		saving.name = "SavingNote"
 		col.add_child(saving)
+	_add_purchases(col)
 	col.add_child(Widgets.section("Learn to play"))
 	var tut := Page.button("Open tutorial", func():
 		Scenes.tutorial_return = "res://scenes/settings.tscn"
@@ -104,6 +114,41 @@ func _build() -> void:
 	# Focus starts at the top for keyboards and screen readers, without a box drawn round the title.
 	heading.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	heading.grab_focus()
+
+
+## The peoples this phone can begin as, and Restore for a purchase made on another
+## phone (Apple asks for one wherever things are sold).
+func _add_purchases(col: Control) -> void:
+	col.add_child(Widgets.section("Peoples"))
+	var names := []
+	var locked := []
+	for c in Cultures.ORDER:
+		(names if Store.owned_people(c) else locked).append(String(Cultures.info(c)["people"]))
+	var yours := Page.note("You can begin as the %s." % _and_list(names), Style.SMALL)
+	yours.name = "OwnedPeoples"
+	col.add_child(yours)
+	if not locked.is_empty():
+		col.add_child(Page.note("The %s can be bought from Home or New campaign, once, for this Apple account." % _and_list(locked), Style.SMALL))
+	if Store.backend_name() == "open":
+		return
+	var restore := Page.button("…" if Store.busy == "restore" else "Restore purchases", func():
+		_store_message = ""
+		Store.restore()
+		_build())
+	restore.name = "RestorePurchases"
+	restore.disabled = Store.busy != "" or not Store.available()
+	col.add_child(restore)
+	var said := _store_message if Store.available() else "The App Store isn't available right now."
+	if said != "":
+		var n := Page.note(said, Style.SMALL)
+		n.name = "StoreNote"
+		col.add_child(n)
+
+
+static func _and_list(words: Array) -> String:
+	if words.size() <= 1:
+		return "".join(words)
+	return "%s and the %s" % [", the ".join(words.slice(0, words.size() - 1)), words[-1]]
 
 
 ## The performance readout and the test battle, behind a quiet Developer button.

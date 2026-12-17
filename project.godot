@@ -28,6 +28,7 @@ boot_splash/use_filter=true
 GameState="*res://scripts/game_state.gd"
 Sound="*res://scripts/audio/sound.gd"
 Scenes="*res://scripts/ui/scenes.gd"
+Store="*res://scripts/store/store.gd"
 
 [display]
 

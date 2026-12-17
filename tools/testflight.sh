@@ -7,6 +7,9 @@
 #   tools/testflight.sh --get-templates download Godot's export templates if they are missing (about 1.3 GB)
 #   tools/testflight.sh --version 0.2.0 set the version players see (written to project.godot; commit it)
 #
+# The build carries StoreKit 2 for the paid peoples: GodotApplePlugins' StoreKit addon, a pinned release that
+# this script downloads once into addons/ (checked against its SHA-256; git ignores it).
+#
 # Needs a Mac with Xcode 26 or later and Godot 4.7. Signing and upload use either the Apple account signed in
 # to Xcode (Xcode > Settings > Accounts), or, if you fill one in, an App Store Connect API key (for running
 # without anyone logged in, e.g. on a build server). Your own values live in ~/.vaskaria/testflight.env,
@@ -26,6 +29,13 @@ EXPORT_DIR="$BUILD/ios-ipa"
 PRESET="iOS"
 PRESETS="$PROJECT/export_presets.cfg"
 PLISTBUDDY="${PLISTBUDDY:-/usr/libexec/PlistBuddy}"
+# StoreKit 2: GodotApplePlugins v1.11.0 (github.com/xibbon/GodotApplePlugins, MIT). Only its StoreKit addon and
+# the Swift runtime that addon needs are unpacked. To move to a newer release, change both lines together.
+APPLE_PLUGINS_BUILD="3781b9c19eaf69b2387eacecf4b6f88fc8d07e65"
+APPLE_PLUGINS_SHA256="f9128c17c2d0128c2d58168c5bb5c795d351cb1333364179fd7a26c39f95ce21"
+APPLE_PLUGINS_URL="https://github.com/xibbon/GodotApplePlugins/releases/download/build-$APPLE_PLUGINS_BUILD/GodotApplePlugins-addons-$APPLE_PLUGINS_BUILD.zip"
+APPLE_PLUGINS="GodotApplePluginsStoreKit GodotApplePluginsRuntime"
+STOREKIT_MARK="$PROJECT/addons/GodotApplePluginsStoreKit/.vaskaria-build"
 
 CHECK_ONLY=0
 UPLOAD=1
@@ -38,7 +48,7 @@ while [ $# -gt 0 ]; do
 		--no-upload) UPLOAD=0 ;;
 		--get-templates) GET_TEMPLATES=1 ;;
 		--version) shift; VERSION_ARG="${1:-}" ;;
-		-h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+		-h|--help) sed -n '2,16p' "$0"; exit 0 ;;
 		*) echo "Unknown option: $1 (try --help)"; exit 2 ;;
 	esac
 	shift
@@ -115,6 +125,32 @@ keychain_teams() {
 xcode_teams() {
 	defaults read com.apple.dt.Xcode 2>/dev/null \
 		| sed -n 's/.*teamID = "\{0,1\}\([A-Z0-9]\{10\}\)"\{0,1\};.*/\1/p' | sort -u
+}
+
+# The StoreKit plugin, unpacked into addons/ (about 32 MB to download, 110 MB unpacked).
+storekit_ready() {
+	[ -f "$STOREKIT_MARK" ] && [ "$(cat "$STOREKIT_MARK")" = "$APPLE_PLUGINS_BUILD" ] \
+		&& [ -d "$PROJECT/addons/GodotApplePluginsStoreKit/bin/GodotApplePluginsStoreKit.xcframework" ] \
+		&& [ -d "$PROJECT/addons/GodotApplePluginsRuntime/bin/SwiftGodotRuntime.xcframework" ]
+}
+get_storekit() {
+	local tmp addon
+	tmp="$(mktemp -d)"
+	echo "        downloading the StoreKit plugin (GodotApplePlugins v1.11.0, about 32 MB, once)..."
+	curl -fL --progress-bar -o "$tmp/plugins.zip" "$APPLE_PLUGINS_URL" || { rm -rf "$tmp"; return 1; }
+	if [ "$(shasum -a 256 "$tmp/plugins.zip" | awk '{print $1}')" != "$APPLE_PLUGINS_SHA256" ]; then
+		echo "        the download doesn't match its checksum; not using it."
+		rm -rf "$tmp"
+		return 1
+	fi
+	unzip -q "$tmp/plugins.zip" -d "$tmp/x" || { rm -rf "$tmp"; return 1; }
+	mkdir -p "$PROJECT/addons"
+	for addon in $APPLE_PLUGINS; do
+		rm -rf "${PROJECT:?}/addons/$addon"
+		ditto "$tmp/x/dist/addons/$addon" "$PROJECT/addons/$addon" || { rm -rf "$tmp"; return 1; }
+	done
+	echo "$APPLE_PLUGINS_BUILD" >"$STOREKIT_MARK"
+	rm -rf "$tmp"
 }
 
 # Godot apps on this Mac: Applications, Downloads, Desktop, then Spotlight.
@@ -266,6 +302,24 @@ if [ -n "$GODOT_VERSION" ]; then
 	fi
 fi
 
+# StoreKit, for the paid peoples. Without it the game would still build, and nothing could be bought.
+if storekit_ready; then
+	ok "StoreKit plugin (GodotApplePlugins v1.11.0)"
+elif [ "$CHECK_ONLY" -eq 1 ]; then
+	ok "StoreKit plugin: not downloaded yet; the build fetches it (about 32 MB, once)"
+elif get_storekit && storekit_ready; then
+	ok "StoreKit plugin (GodotApplePlugins v1.11.0), downloaded into addons/"
+else
+	bad "Could not get the StoreKit plugin from github.com/xibbon/GodotApplePlugins."
+	note "Check the connection and run this again. It goes in addons/GodotApplePluginsStoreKit and addons/GodotApplePluginsRuntime."
+fi
+MIN_IOS="$(preset_value application/min_ios_version)"
+if [ "${MIN_IOS%%.*}" -ge 17 ] 2>/dev/null; then
+	ok "Minimum iOS $MIN_IOS (StoreKit plugin needs 17)"
+else
+	bad "The iOS preset's minimum iOS is $MIN_IOS; the StoreKit plugin needs 17.0 (application/min_ios_version in export_presets.cfg)."
+fi
+
 if [ -z "$TEAM_ID" ]; then
 	TEAMS="$(keychain_teams)"
 	# If Xcode is signed in to only some of those teams, keep just those.
@@ -365,6 +419,11 @@ if [ -z "$XCPROJ" ]; then
 	die "Godot finished but left no Xcode project in $OUT."
 fi
 SCHEME="$(basename "$XCPROJ" .xcodeproj)"
+# The paid peoples need StoreKit in the app: stop here rather than upload a build where they can't be bought.
+if [ -z "$(find "$OUT" -maxdepth 8 -name 'GodotApplePluginsStoreKit*.xcframework' -print -quit 2>/dev/null)" ]; then
+	show_log "$LOGS/godot-export.log"
+	die "The export left out the StoreKit plugin (addons/GodotApplePluginsStoreKit). Open the project once in Godot so it loads the plugin, then run this again."
+fi
 # The version and build number go straight into the app's Info.plist as well as to Xcode below, so they are
 # right whichever way Godot's Xcode template reads them.
 PLIST="$(find "$OUT" -maxdepth 2 -name '*-Info.plist' | head -1)"

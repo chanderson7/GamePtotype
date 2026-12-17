@@ -1016,9 +1016,12 @@ static func sheet(host: Control, title: String, sheet_name: String = "Sheet", on
 	scroll.add_child(col)
 	col.set_meta("close", close)
 	# Grow with the content up to three quarters of the screen, then scroll.
+	# The host is held weakly: a closing sheet can outlive a page that's been left.
+	var host_ref: WeakRef = weakref(host)
 	col.resized.connect(func():
-		if is_instance_valid(scroll) and host.is_inside_tree():
-			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, host.get_viewport_rect().size.y * 0.72))
+		var h := host_ref.get_ref() as Control
+		if h != null and is_instance_valid(scroll) and h.is_inside_tree():
+			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, h.get_viewport_rect().size.y * 0.72))
 	if host.is_inside_tree():
 		Style.ease_in(panel)
 	return col

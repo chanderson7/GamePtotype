@@ -24,3 +24,6 @@ __pycache__/
 
 # Window size for trailer recordings (tools/trailer/record.sh writes and removes it)
 /override.cfg
+
+# StoreKit 2 for iPhone builds: GodotApplePlugins' addons, downloaded by tools/testflight.sh (about 110 MB)
+/addons/GodotApplePlugins*/

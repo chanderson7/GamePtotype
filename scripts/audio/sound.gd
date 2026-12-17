@@ -630,8 +630,10 @@ const PRESS_OUT := 0.18
 ## out with the meta "no_press_feel".
 func _on_node_added(node: Node) -> void:
 	var b := node as BaseButton
-	if b == null:
+	# Once each: a closing sheet is moved to the top layer, and its buttons arrive again.
+	if b == null or b.has_meta("sound_hooked"):
 		return
+	b.set_meta("sound_hooked", true)
 	b.pressed.connect(play.bind("click", 0.0, 0.06))
 	b.pressed.connect(func():
 		if b.has_meta("primary"):

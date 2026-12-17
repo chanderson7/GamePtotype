@@ -4,10 +4,11 @@ What the App Store needs from the game, kept with it. Godot ignores this folder 
 
 | Path | What it is |
 | --- | --- |
-| `app-store-listing.md` | The whole App Store Connect submission, page by page: name, subtitle, description, keywords, pricing, privacy, compliance, accessibility and age-rating answers, notes for App Review. |
+| `app-store-listing.md` | The whole App Store Connect submission, page by page: name, subtitle, description, keywords, pricing, privacy, compliance, accessibility and age-rating answers, the three in-app purchases, notes for App Review. |
 | `support.html` | The support page App Store Connect asks for: contact (contact@anderson-sites.com), saves, settings. Host it beside the privacy policy. |
 | `privacy-policy.html` | The privacy policy (the game collects nothing). Host it anywhere public and give App Store Connect its URL. |
 | `screenshots/` | Eight 6.9-inch iPhone screenshots (1290 x 2796), in upload order. |
+| `iap/` | App Review's screenshot for each in-app purchase: the Kharzani's and the Ryumon's sheets (the Kharzani's also serves Both Peoples). |
 
 Make them again from the game itself (Godot 4.7, ffmpeg, and xvfb-run without a display):
 

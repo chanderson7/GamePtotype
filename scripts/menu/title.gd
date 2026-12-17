@@ -18,6 +18,7 @@ const SaveSlots = preload("res://scripts/save_slots.gd")
 const Opening = preload("res://scripts/menu/opening.gd")
 const NewCampaign = preload("res://scripts/menu/new_campaign.gd")
 const SettlementVista = preload("res://scripts/ui/settlement_vista.gd")
+const PeopleSheet = preload("res://scripts/menu/people_sheet.gd")
 ## The wordmark: the three banners beside the name, and the tagline.
 const WORDMARK := "res://assets/branding/wordmark.png"
 ## The light over the title's map: early morning.
@@ -46,6 +47,9 @@ func _ready() -> void:
 	else:
 		Sound.play_music("title")
 	_build()
+	# A purchase or restore that lands while Home is up (or a price that arrives).
+	Store.changed.connect(_refresh_locks)
+	Store.prices_changed.connect(_refresh_locks)
 
 
 func _exit_tree() -> void:
@@ -649,8 +653,20 @@ func _pick_people(culture: String) -> void:
 		var on: bool = c == culture
 		tap.button_pressed = on
 		NewCampaign.light_card(tap.get_parent() as PanelContainer, on)
-	if _new_button != null:
-		_new_button.text = "Begin as the %s" % Cultures.info(culture)["people"]
+	if _new_button != null and _new_button.name == "BeginButton":
+		# A paid people not yet owned: the button opens its sheet, at its price.
+		_new_button.text = "Begin as the %s" % Cultures.info(culture)["people"] if Store.owned_people(culture) \
+			else NewCampaign.go_text(culture)
+
+
+## The first screen's locks and big button, as the Store now stands.
+func _refresh_locks() -> void:
+	for c in Cultures.ORDER:
+		var tap := find_child("People_%s" % c, true, false) as Button
+		if tap != null:
+			NewCampaign.mark_locked(tap.get_parent() as PanelContainer, c)
+	if find_child("People_%s" % _picked, true, false) != null:
+		_pick_people(_picked)
 
 
 func _process(delta: float) -> void:
@@ -682,6 +698,10 @@ func _on_continue() -> void:
 ## kept for you, or an autosave this version can't read but a newer one can.
 func _on_new() -> void:
 	var saves_left: bool = not SaveSlots.list().is_empty()
+	# The first screen's Begin, on a paid people not yet owned: its sheet, not the campaign.
+	if _new_button != null and _new_button.name == "BeginButton" and not bool(Store.can_begin_as(_picked)["ok"]):
+		PeopleSheet.open(self, _picked, _refresh_locks)
+		return
 	if not GameState.has_campaign() and not saves_left and GameState.load_problem != "newer":
 		Scenes.new_campaign_pick = _picked
 		Scenes.go("res://scenes/new_campaign.tscn")

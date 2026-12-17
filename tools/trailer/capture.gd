@@ -31,6 +31,10 @@ const Taps = preload("res://tools/trailer/taps.gd")
 const SHOTS := {
 	"opening": {"kind": "opening", "time_scale": 0.55},
 	"home": {"kind": "home", "culture": "vardish", "hour": 7.0, "silver": 2400, "renown": 340},
+	# App Review's screenshot of each purchase: the people's sheet over the first Home screen.
+	"iap_kharzani": {"kind": "people_sheet", "culture": "kharzani"},
+	"iap_ryumon": {"kind": "people_sheet", "culture": "ryumon"},
+	"home_locks": {"kind": "people_sheet", "culture": "kharzani", "sheet": false},
 	"army": {"kind": "scene", "scene": "res://scenes/main_menu.tscn", "culture": "vardish"},
 	"map_fly": {"kind": "map", "culture": "vardish", "hour": 5.5, "speed": 2.0, "wait": true,
 		"cam": {"from": Vector2(260, 330), "to": Vector2(640, 760), "scale_from": 2.2, "scale_to": 1.5, "time": 14.0}},
@@ -113,6 +117,11 @@ func _run() -> void:
 	gs.persist = false
 	sound.settings_path = OS.get_environment("TRAILER_TMP").path_join("trailer-settings.cfg")
 	SaveSlots.dir = "user://trailer_saves"
+	# Purchases go to a scratch file too, and every run starts owning no paid people.
+	var store = root.get_node("Store")
+	var owned_file := OS.get_environment("TRAILER_TMP").path_join("trailer-entitlements.json")
+	DirAccess.remove_absolute(owned_file)
+	store.use_file(owned_file)
 	sound.set_music_on(false) # the trailer is scored separately; the clips keep the field sounds
 	sound.set_sounds_on(true)
 	sound.set_illustrations(true)
@@ -134,6 +143,14 @@ func _run() -> void:
 			gs.world = null
 			Opening.played = false
 			change_scene_to_file("res://scenes/title.tscn")
+		"people_sheet":
+			gs.world = null
+			Opening.played = true
+			await _open("title.tscn")
+			current_scene._pick_people(String(cfg["culture"]))
+			# Loaded now, not preloaded: it names the Store autoload, which a -s script can't see when compiled.
+			if bool(cfg.get("sheet", true)):
+				load("res://scripts/menu/people_sheet.gd").open(current_scene, String(cfg["culture"]), func() -> void: pass)
 		"home":
 			_campaign()
 			Opening.played = true
