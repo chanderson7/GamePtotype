@@ -144,7 +144,7 @@ Then, for the App Store:
   about 9 ms here after 40 days), as well as on arriving, encounters and backgrounding.
 - **Store material** (`store/`, ignored by Godot): the listing to paste
   (`app-store-listing.md`: subtitle, keywords, description, privacy and age-rating answers,
-  review notes), `privacy-policy.html` (fill `SUPPORT_EMAIL`, host it), eight 1290x2796
+  review notes), `privacy-policy.html` and `support.html` (contact@anderson-sites.com; hosted on the website), eight 1290x2796
   screenshots, made by `tools/store/screenshots.sh`; `tools/store/preview.sh` makes the 25 s
   portrait app preview (886x1920, not committed).
 
@@ -207,8 +207,8 @@ account is set up):
   minimum iOS, or require an A12, to match what holds up. Also time a battle coming back
   after a relaunch there (a long 12-a-side battle takes several seconds to fight back).
 - A TestFlight build for playtesters (raise the preset's build number each upload).
-- App Store Connect: `store/app-store-listing.md` is the whole submission, page by page. Still
-  to do: host `store/privacy-policy.html` and `store/support.html` (fill `SUPPORT_EMAIL`),
+- App Store Connect: `store/app-store-listing.md` is the whole submission, page by page. The
+  privacy policy and support page are on the website (vaskaria.netlify.app). Still to do:
   upload a build, the screenshots and the preview. The app icon is still the simple flag from
   `icon.svg`. The version is 1.0, matching App Store Connect.
 - How it's sold: nothing in `docs/paid-features-plan.md` is built; selling upfront needs no

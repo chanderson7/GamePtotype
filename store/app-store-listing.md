@@ -53,7 +53,7 @@ The game reports its version as **1.0**: that is `application/config/version` in
 
 > medieval,tactics,strategy,rpg,sandbox,siege,kingdom,knights,army,squad,commander,offline,war,castle
 
-**Support URL:** SUPPORT_URL. This is where you host `store/support.html`.
+**Support URL:** https://vaskaria.netlify.app/support.html, the website's copy of `store/support.html`.
 
 **Marketing URL:** optional; leave it blank.
 
@@ -100,7 +100,7 @@ For a first launch, **Manually release this version** is the safer choice: appro
 
 ## App Privacy
 
-- **Privacy Policy URL:** PRIVACY_URL. This is where you host `store/privacy-policy.html`.
+- **Privacy Policy URL:** https://vaskaria.netlify.app/privacy.html, the website's copy of `store/privacy-policy.html`.
 - **Data collection:** choose **No, we do not collect data from this app** ("Data Not Collected"). The game has no networking, accounts, analytics, ads or tracking.
 - The build's privacy manifest says the same: in `export_presets.cfg`, every `privacy/collected_data/*` is off and there are no tracking domains. Its "required reason" entries cover Godot's own use of file timestamps, system boot time and disk space.
 
