@@ -448,7 +448,7 @@ func _deeds_panel() -> Control:
 		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if done:
-			ic.modulate = Color("1a1420")
+			Widgets.on_brass(ic, String(DEED_ICONS.get(id, "renown")))
 		tile.add_child(ic)
 		line.add_child(tile)
 		var words := VBoxContainer.new()

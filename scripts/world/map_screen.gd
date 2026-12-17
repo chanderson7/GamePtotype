@@ -2569,7 +2569,7 @@ func _last_save_card() -> Control:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		save.add_theme_color_override(c, Color(0, 0, 0, 0))
 	var art: Control = save.get_meta("art")
-	(art.get_child(0) as TextureRect).modulate = Style.BRASS_INK
+	Widgets.on_brass(art.get_child(0) as TextureRect, "save")
 	(art.get_child(1) as Label).add_theme_color_override("font_color", Style.BRASS_INK)
 	row.add_child(save)
 	var revert := _icon_button("Revert", "revert", _on_revert, 88.0, "Revert")
@@ -2599,7 +2599,7 @@ func _menu_next_step() -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(row)
 	var flag := Widgets.icon_rect("objective", 42.0)
-	flag.modulate = Style.BRASS_INK
+	Widgets.on_brass(flag, "objective")
 	row.add_child(flag)
 	var words := VBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2613,7 +2613,7 @@ func _menu_next_step() -> Control:
 	what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(what)
 	var go := Widgets.icon_rect("advance", 36.0)
-	go.modulate = Style.BRASS_INK
+	Widgets.on_brass(go, "advance")
 	row.add_child(go)
 	return b
 

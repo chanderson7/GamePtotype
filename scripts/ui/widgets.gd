@@ -70,6 +70,37 @@ static func icon_rect(key: String, size: float = 40.0) -> TextureRect:
 	return r
 
 
+## Sets an icon that sits on brass (a primary button, a gold card or tile) the way
+## Style.make_primary does for a button's own icon: a pixel icon in its own colours on its
+## iron boss, since tinting one dark leaves a black silhouette; a line drawing in dark ink.
+static func on_brass(r: TextureRect, key: String) -> void:
+	if PixelIcons.has(key):
+		r.texture = PixelIcons.boss(key)
+		r.modulate = Color.WHITE
+	else:
+		r.modulate = Style.BRASS_INK
+
+
+## Keeps a page inside the screen. A container never gets narrower than what it holds, so
+## one wide row (four tiles with big numbers, such as 1,589 silver) widens the whole page
+## past the right edge and pushes it off centre. While `page` is wider than the screen, the
+## grids in `grids` stand two by two instead, in the order given. Each grid starts again
+## from `widest[i]` columns (its own child count by default), for a screen that has grown.
+static func fit_grids(page: Control, grids: Array, widest: Array = []) -> void:
+	if page == null or not page.is_inside_tree():
+		return
+	var room := page.get_viewport_rect().size.x
+	for i in grids.size():
+		var g := grids[i] as GridContainer
+		if g != null:
+			g.columns = int(widest[i]) if i < widest.size() else g.get_child_count()
+	for g in grids:
+		if page.get_combined_minimum_size().x <= room + 0.5:
+			return
+		if g != null and (g as GridContainer).columns > 2:
+			(g as GridContainer).columns = 2
+
+
 ## A tile: an icon, a big number and a line under it.
 static func tile(key: String, value: String, sub: String, tone: Color = Style.TEXT) -> PanelContainer:
 	var t := PanelContainer.new()
