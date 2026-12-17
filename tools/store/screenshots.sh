@@ -14,13 +14,13 @@ export TRAILER_TMP="${TRAILER_TMP:-$out}"
 fps=10
 # name : shot : seconds recorded : second kept
 SHOTS=(
-	"01_battle:store_battle:14:7"
+	"01_battle:store_battle:14:12"
 	"02_river:store_river:16:10"
 	"03_map:map_ride:8:6"
 	"04_lords:talk_ravensford:10:8"
 	"05_town:town_highcliff:7:5.5"
 	"06_victory:battle_result:100:96"
-	"07_wedding:wedding:12:10"
+	"07_wedding:wedding:12:11"
 	"08_home:home:6:5"
 )
 xvfb=()

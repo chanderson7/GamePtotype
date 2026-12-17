@@ -65,7 +65,7 @@ The game reports its version as **1.0**: that is `application/config/version` in
 
 ### Screenshots and preview
 
-- **iPhone 6.9" display (1290 x 2796):** upload `store/screenshots/01_battle.jpg` through `08_home.jpg`, in that order. App Store Connect scales them down for smaller iPhones, so the 6.9" set is the only one needed. They were taken from the game in November. Make fresh ones with `tools/store/screenshots.sh`.
+- **iPhone 6.9" display (1290 x 2796):** upload `store/screenshots/01_battle.jpg` through `08_home.jpg`, in that order. App Store Connect scales them down for smaller iPhones, so the 6.9" set is the only one needed. They were taken from the game in December. Make fresh ones with `tools/store/screenshots.sh`.
 - **iPad:** none. The build is iPhone only (`targeted_device_family` 0), so App Store Connect doesn't ask for iPad screenshots.
 - **App preview** (optional): 886 x 1920, 25 s, made by `tools/store/preview.sh`. It isn't committed because it is about 56 MB. For the poster frame, a battle frame reads best.
 

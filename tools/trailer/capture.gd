@@ -25,6 +25,9 @@ const Taps = preload("res://tools/trailer/taps.gd")
 ## "advance_at": press Advance all then (for ground where both commanders would wait).
 ## Landscape, a zoom under about 2.7 shows past the field's edges. The ground is drawn as
 ## the foe's land (a Kharzani foe: desert), whatever `biome` says.
+## Sieges: your companies storm the foe's `place` with your siege `train` against their
+## `works`, the companies of each side named by kind. A fight with "fight_seed" is the same
+## fight every time; "ff" runs it at eight times speed until that second of the fight.
 const SHOTS := {
 	"opening": {"kind": "opening", "time_scale": 0.55},
 	"home": {"kind": "home", "culture": "vardish", "hour": 7.0, "silver": 2400, "renown": 340},
@@ -77,6 +80,15 @@ const SHOTS := {
 	"store_river": {"kind": "battle", "culture": "ryumon", "foe": "vardish", "site": "river", "companies": 10,
 		"biome": "vardmark", "hour": 7.0, "seed": 9, "no_title": true, "hud": true, "advance_at": 2.0,
 		"cam": {"mode": "clash", "zoom": 1.5}},
+	# The walls of Qasr Hamra under a Vardish ram, ladders and a tower (the fight of the
+	# "gate" shot in tools/trailer2/stage.gd). The website's siege clip is seconds 33 to 43.8
+	# of a 30 fps recording of it, and its still the frame at 36.
+	"store_siege": {"kind": "siege", "culture": "vardish", "foe": "kharzani", "place": "qasr_hamra",
+		"hour": 15.0, "seed": 5, "fight_seed": 5, "no_title": true, "hud": true,
+		"army": ["infantry", "infantry", "infantry", "infantry", "spearmen", "spearmen", "spearmen", "archers", "archers", "archers"],
+		"host": ["infantry", "infantry", "spearmen", "archers", "archers"],
+		"train": ["ram", "ladders", "mantlets", "tower", "thrower", "thrower"], "works": ["bolt", "bolt", "postern"],
+		"ff": 50.0, "cam": {"mode": "clash", "zoom": 1.5}},
 	"battle_wide": {"kind": "battle", "culture": "vardish", "foe": "kharzani", "site": "open", "companies": 12,
 		"biome": "vardmark", "hour": 17.0, "seed": 40, "no_title": true, "cam": {"mode": "clash", "zoom": 2.8, "zoom_to": 3.4, "zoom_time": 14.0}},
 }
@@ -164,8 +176,11 @@ func _run() -> void:
 			change_scene_to_file("res://scenes/settlement.tscn")
 		"wedding":
 			await _wedding()
-		"battle":
-			_setup_battle()
+		"battle", "siege":
+			if String(cfg["kind"]) == "siege":
+				_setup_siege()
+			else:
+				_setup_battle()
 			await _open("battle.tscn")
 			_battle_ready(current_scene)
 	if cfg.has("taps"):
@@ -290,6 +305,29 @@ func _setup_battle() -> void:
 		"name": String(cfg.get("name", "the host")), "temperament": "", "can_withdraw": true}
 
 
+## Your companies, with the siege train, at the walls of the foe's `place`.
+func _setup_siege() -> void:
+	var foe := String(cfg["foe"])
+	gs.new_campaign(String(cfg["culture"]))
+	gs.persist = false
+	gs.battles = 10
+	gs.world.hour = float(cfg.get("hour", 12.0))
+	gs.army = []
+	for kind in cfg["army"]:
+		gs.army.append(gs._new_squad(kind))
+	var theirs := []
+	for kind in cfg["host"]:
+		var u := Units.recruit(foe, kind)
+		theirs.append({"id": 9100 + theirs.size(), "type": kind, "unit": u, "men": Units.full_size(u), "culture": foe})
+	gs.pending_battle = {"enemy": theirs, "culture": foe, "site": null, "objective": "siege",
+		"name": "the garrison", "temperament": "", "can_withdraw": true,
+		"siege_target": String(cfg["place"]), "siege_kind": String(cfg.get("walls", "castle")),
+		"siege_engines": {"attacker": cfg.get("train", ["ram", "ladders"]), "defender": cfg.get("works", []),
+			"attacker_land": String(cfg["culture"]), "defender_land": foe}}
+	if cfg.has("fight_seed"):
+		gs.pending_battle["seed"] = int(cfg["fight_seed"])
+
+
 ## The computer takes your side too; the fight starts with its title, and the camera is ours.
 func _battle_ready(screen) -> void:
 	var sim = screen.sim
@@ -306,6 +344,12 @@ func _battle_ready(screen) -> void:
 				screen.sim.ai[Sim.PLAYER] = null
 				screen._on_advance()
 		create_timer(float(cfg["advance_at"])).timeout.connect(go)
+	if cfg.has("ff"):
+		var ff := float(cfg["ff"])
+		var hurry := func():
+			if is_instance_valid(screen) and screen.sim != null:
+				screen.speed = 8.0 if screen.sim.winner == -1 and screen.sim.time < ff else 1.0
+		process_frame.connect(hurry)
 	if cfg.has("fast_until"):
 		screen.speed = 6.0
 		var until := float(cfg["fast_until"])
