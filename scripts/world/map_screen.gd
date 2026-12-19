@@ -4,7 +4,9 @@
 ## Tap a settlement to see it and ride there. Time passes while you ride or wait: one
 ## hour a second, or two at 2x, and every day costs wages and food. A bandit band on the
 ## road stops you: lead the fight, send your men in without you, or withdraw. Drag to
-## look around, pinch or scroll to zoom, double-tap to find your party.
+## look around, pinch or scroll to zoom. The camera keeps your army in view as it rides and
+## holds whatever a sheet is about in the open map above the sheet; a drag lets go of it, and
+## the Find button, the arrow at the edge or a double-tap bring it back to your army.
 extends Node2D
 
 const WorldSim = preload("res://scripts/world/world_sim.gd")
@@ -46,6 +48,14 @@ const HOURS_PER_SECOND := 1.0
 ## How far you can zoom: map units across the screen, most and fewest.
 const WIDEST_VIEW := 1050.0
 const NARROWEST_VIEW := 260.0
+## How much of the map the screen opens on, in map units across: close enough that your army
+## and the places around it read at a glance. Pinch for more.
+const START_VIEW := 520.0
+## Your army is drawn this much bigger than anyone else's, so it's the one the eye finds.
+const ARMY_SIZE := 1.4
+## How fast the camera closes on what it holds (eased: a share of the way each second).
+const FOLLOW_RATE := 3.0
+const FOCUS_RATE := 6.0
 ## A tap this close (screen units) to a settlement or a party picks it.
 const TAP_RADIUS := 46.0
 ## A press that moves less than this is a tap, not a drag.
@@ -68,6 +78,25 @@ var autoplay := false
 var cam_center := Vector2.ZERO
 ## Screen units per map unit.
 var cam_scale := 1.0
+## The camera keeps your army in view until a drag lets go of it.
+var _follow := true
+## What the open sheet is about, held in the open map above it: {"place": id}, {"party": id},
+## {"pair": id} (you and whoever stopped you) or {"point": map position}.
+var _focus := {}
+## Gliding to put what it holds back in the open map.
+var _chasing := false
+## A zoom the camera is easing to (0: none), and the one from before a ride stepped out to
+## show the whole road, to come back to on arrival.
+var _want_scale := 0.0
+var _ride_scale := 0.0
+## How far past the map's foot the camera may go, so a place by the edge can clear a sheet.
+var _room_below := 0.0
+var _cam_moving := false
+## Frames in which the camera jumps rather than glides (opening the map).
+var _snap_frames := 0
+## Where the arrow to your army is drawn while it's out of sight (tap it to go back).
+var _pointer_at := Vector2(INF, INF)
+var find_button: Button
 var _view := Rect2()
 var _selected := ""
 var _sheet := ""
@@ -206,8 +235,9 @@ func _ready() -> void:
 	_build_letter_banner()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	cam_scale = _view.size.x / 640.0
+	cam_scale = _view.size.x / START_VIEW
 	cam_center = world.party_pos(world.player())
+	_snap_frames = 4
 	_clamp_camera()
 	_sync_layers()
 	_refresh_hud()
@@ -239,6 +269,8 @@ func _ready() -> void:
 		Scenes.map_focus = ""
 		if Data.SETTLEMENTS.has(focus):
 			_selected = focus
+			_follow = false
+			_focus = {}
 			cam_center = Data.pos(focus)
 			_clamp_camera()
 			_sync_layers()
@@ -312,6 +344,10 @@ func _process(delta: float) -> void:
 		match e["type"]:
 			"arrived", "waited":
 				GameState.save_game()
+				if _ride_scale > 0.0:
+					# The road's done: back to the zoom from before the ride stepped out.
+					_want_scale = _ride_scale
+					_ride_scale = 0.0
 				Sound.play("page", 0.0, 0.05)
 				_open_here()
 			"encounter", "friendly_encounter":
@@ -414,6 +450,7 @@ func _process(delta: float) -> void:
 		_check_siege_proximity_sound()
 	_refresh_travel_presentation()
 	_update_travel_contact(delta)
+	_update_camera(delta)
 	_refresh_hud()
 	_sync_layers()
 	queue_redraw()
@@ -425,6 +462,8 @@ func keeps_full_pace() -> bool:
 	if world == null:
 		return false
 	if world.busy() and not paused:
+		return true
+	if _cam_moving:
 		return true
 	return _clock_tween != null and _clock_tween.is_valid() and _clock_tween.is_running()
 
@@ -476,10 +515,166 @@ func _clamp_camera() -> void:
 	if _view.size.x <= 0.0:
 		return
 	cam_scale = clampf(cam_scale, _view.size.x / WIDEST_VIEW, _view.size.x / NARROWEST_VIEW)
-	var half := _view.size / cam_scale * 0.5
+	cam_center = _clamped_center(cam_center, cam_scale)
+
+
+## A camera centre kept over the map (a little past its edges), and with a sheet up, far
+## enough past its foot that a place by the edge can stand clear above the sheet.
+func _clamped_center(c: Vector2, scale: float) -> Vector2:
+	var half := _view.size / scale * 0.5
 	var margin := 80.0
-	cam_center.x = clampf(cam_center.x, minf(half.x - margin, Data.SIZE.x * 0.5), maxf(Data.SIZE.x - half.x + margin, Data.SIZE.x * 0.5))
-	cam_center.y = clampf(cam_center.y, minf(half.y - margin, Data.SIZE.y * 0.5), maxf(Data.SIZE.y - half.y + margin, Data.SIZE.y * 0.5))
+	c.x = clampf(c.x, minf(half.x - margin, Data.SIZE.x * 0.5), maxf(Data.SIZE.x - half.x + margin, Data.SIZE.x * 0.5))
+	c.y = clampf(c.y, minf(half.y - margin, Data.SIZE.y * 0.5), maxf(Data.SIZE.y - half.y + margin + _room_below, Data.SIZE.y * 0.5))
+	return c
+
+
+## The part of the map in sight: under the top bar (and a pinned step), above the sheet or
+## the bottom controls.
+func _open_rect() -> Rect2:
+	var top := _view.position.y
+	if pinned_chip != null and pinned_chip.visible:
+		top = maxf(top, pinned_chip.get_global_rect().end.y + 6.0)
+	var bottom := _view.end.y
+	if _sheet_open():
+		bottom = minf(bottom, _sheet_top() - 8.0)
+	elif bottom_bar != null and bottom_bar.visible:
+		bottom = minf(bottom, bottom_bar.get_global_rect().position.y + 8.0)
+	bottom = maxf(bottom, top + 140.0)
+	return Rect2(_view.position.x, top, _view.size.x, bottom - top)
+
+
+## Where the sheet starts, as laid out (its ease-in scales it, not this).
+func _sheet_top() -> float:
+	var parent := sheet_panel.get_parent() as Control
+	return (parent.get_global_rect().position.y if parent != null else 0.0) + sheet_panel.position.y
+
+
+## What the camera holds: what the sheet is about, or your army (a little ahead of it on the
+## road, so where it's going shows too), or nothing once a drag has let go.
+func _camera_target() -> Vector2:
+	if world == null:
+		return Vector2(INF, INF)
+	if _focus.has("point"):
+		return _focus["point"]
+	if _focus.has("place"):
+		return Data.pos(String(_focus["place"]))
+	if _focus.has("party") or _focus.has("pair"):
+		var p = world.party(int(_focus.get("party", _focus.get("pair", -1))))
+		if p != null:
+			return world.party_pos(p) if _focus.has("party") else (world.party_pos(p) + world.party_pos(world.player())) * 0.5
+	if _follow:
+		return world.party_pos(world.player()) + _lookahead()
+	return Vector2(INF, INF)
+
+
+## Riding: the camera leads the army toward where it's going, as far as keeps the army
+## itself well inside the view.
+func _lookahead() -> Vector2:
+	var p = world.player()
+	if not p.moving() or not _focus.is_empty():
+		return Vector2.ZERO
+	var dest: String = String(p.path[p.path.size() - 1]) if not p.path.is_empty() else String(p.next)
+	if not Data.SETTLEMENTS.has(dest):
+		return Vector2.ZERO
+	var from: Vector2 = world.party_pos(p)
+	var ahead: Vector2 = (Data.pos(dest) - from) * 0.5
+	var open := _open_rect()
+	var most := Vector2(maxf(0.0, open.size.x * 0.5 - 72.0), maxf(0.0, open.size.y * 0.5 - 90.0)) / cam_scale
+	return Vector2(clampf(ahead.x, -most.x, most.x), clampf(ahead.y, -most.y, most.y))
+
+
+## Each frame: ease the zoom, then glide (or under Reduced motion, jump) so what the camera
+## holds stands in the middle of the open map. It only stirs for something that has drifted
+## out of the middle, or that a sheet has just put in front of it, or an army on the road.
+func _update_camera(delta: float) -> void:
+	if _view.size.x <= 0.0 or world == null:
+		return
+	var still := Style.motion_reduced() or _snap_frames > 0
+	var moved := false
+	var room := maxf(0.0, _view.end.y - _open_rect().end.y) / cam_scale if _sheet_open() else 0.0
+	if room >= _room_below or still:
+		_room_below = room
+	else:
+		# The sheet's gone: the room past the edge closes gently, not with a jump.
+		_room_below = lerpf(_room_below, room, 1.0 - exp(-delta * FOCUS_RATE))
+		if _room_below - room < 0.5:
+			_room_below = room
+		moved = true
+	if _want_scale > 0.0:
+		var to := clampf(_want_scale, _view.size.x / WIDEST_VIEW, _view.size.x / NARROWEST_VIEW)
+		if still or absf(to - cam_scale) < 0.002:
+			cam_scale = to
+			_want_scale = 0.0
+		else:
+			cam_scale = lerpf(cam_scale, to, 1.0 - exp(-delta * FOCUS_RATE))
+		moved = true
+	var target := _camera_target()
+	if target.is_finite():
+		var open := _open_rect()
+		var at := _to_screen(target)
+		var riding: bool = _follow and _focus.is_empty() and world.player().moving()
+		var middle := open.grow_individual(-open.size.x * 0.2, -open.size.y * 0.2, -open.size.x * 0.2, -open.size.y * 0.2)
+		if not middle.has_point(at) or (riding and not still):
+			_chasing = true
+		if _chasing:
+			var want := _clamped_center(target - (open.get_center() - _view.get_center()) / cam_scale, cam_scale)
+			if still:
+				cam_center = want
+			else:
+				cam_center = cam_center.lerp(want, 1.0 - exp(-delta * (FOLLOW_RATE if riding else FOCUS_RATE)))
+			moved = true
+			if still or cam_center.distance_to(want) * cam_scale < 1.0:
+				cam_center = want
+				if still or not riding:
+					_chasing = false
+	else:
+		_chasing = false
+	if _snap_frames > 0:
+		_snap_frames -= 1
+	_clamp_camera()
+	_cam_moving = moved and (_chasing or _want_scale > 0.0 or _room_below > 0.0 and not _sheet_open())
+	if find_button != null:
+		find_button.visible = bottom_bar != null and bottom_bar.visible and not _follow
+
+
+## Let go of the camera: a drag looks around, and nothing pulls the view back until you ask.
+func _release_camera() -> void:
+	_follow = false
+	_focus = {}
+	_chasing = false
+	_want_scale = 0.0
+	_ride_scale = 0.0
+
+
+## Back to your army: the Find button, the arrow at the edge, or a double-tap.
+func _find_army() -> void:
+	_follow = true
+	_focus = {}
+	_chasing = true
+
+
+## Hold what a sheet is about in the open map above it.
+func _focus_on(kind: String, what) -> void:
+	_focus = {kind: what}
+	_chasing = true
+
+
+## A ride begins: the camera keeps to the army, and steps out (only if it must) so the road
+## and where it ends show together. Arriving steps back in.
+func _start_ride_camera(dest: String) -> void:
+	_follow = true
+	_focus = {}
+	_chasing = true
+	if not Data.SETTLEMENTS.has(dest) or _view.size.x <= 0.0:
+		return
+	var open := _open_rect()
+	var from: Vector2 = world.party_pos(world.player())
+	var d: Vector2 = (Data.pos(dest) - from).abs()
+	var fit := minf((open.size.x - 140.0) / maxf(d.x, 1.0), (open.size.y - 180.0) / maxf(d.y, 1.0))
+	if fit < cam_scale:
+		if _ride_scale <= 0.0:
+			_ride_scale = cam_scale
+		_want_scale = maxf(fit, _view.size.x / WIDEST_VIEW)
 
 
 func _to_screen(p: Vector2) -> Vector2:
@@ -491,6 +686,12 @@ func _to_map(p: Vector2) -> Vector2:
 
 
 func _zoom_at(screen_point: Vector2, factor: float) -> void:
+	_want_scale = 0.0
+	_ride_scale = 0.0
+	# Holding something (your army, or what a sheet is about), the zoom keeps it in place.
+	var held := _camera_target()
+	if held.is_finite():
+		screen_point = _to_screen(held)
 	var before := _to_map(screen_point)
 	cam_scale *= factor
 	_clamp_camera()
@@ -517,8 +718,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pinching = false
 		return
 	if event is InputEventScreenDrag:
-		if _encounter_cam != null and _encounter_cam.is_valid():
-			_encounter_cam.kill()
 		_touches[event.index] = event.position
 		if _touches.size() == 2:
 			var pts: Array = _touches.values()
@@ -535,8 +734,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				if mb.double_click:
-					cam_center = world.party_pos(world.player())
-					_clamp_camera()
+					_find_army()
 					_pressing = false
 					return
 				_pressing = true
@@ -552,6 +750,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hover_at(mm.position)
 	if mm != null and _pressing and not _pinching and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		if mm.position.distance_to(_press_at) >= DRAG_SLOP:
+			_release_camera()
 			cam_center = _press_center - (mm.position - _press_at) / cam_scale
 			_clamp_camera()
 
@@ -636,6 +835,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _tap(at: Vector2) -> void:
 	if _sheet in ["encounter", "notice", "warning", "menu"]:
+		return
+	if _pointer_at.is_finite() and at.distance_to(_pointer_at) < 44.0:
+		_find_army()
 		return
 	var best := ""
 	var best_d := TAP_RADIUS
@@ -828,6 +1030,21 @@ func _build_hud() -> void:
 	for b in [pause_button, play_button, fast_button]:
 		clock_row.add_child(b)
 	speed_button = fast_button
+	# Over the clock's controls once you've looked away: back to your army.
+	find_button = _button("", _find_army)
+	find_button.name = "FindArmy"
+	find_button.tooltip_text = "Find your army"
+	find_button.icon = Widgets.icon("mappin")
+	find_button.expand_icon = true
+	find_button.add_theme_constant_override("icon_max_width", 34)
+	find_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	find_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	find_button.offset_right = -14.0
+	find_button.offset_left = -14.0 - Style.TOUCH
+	find_button.offset_bottom = -116.0
+	find_button.offset_top = -116.0 - Style.TOUCH
+	find_button.visible = false
+	hud.add_child(find_button)
 
 	# The sheet sits at the bottom of a full-screen column, so it takes the screen's width
 	# and grows upward to fit what it says.
@@ -936,6 +1153,8 @@ const SHEET_DISMISS := ["close", "leave", "part ways", "not yet"]
 ## guessed from the words, and costs ([[key, text]] or [[key, text, tone]]) sit under it.
 func _show_sheet(kind: String, title: String, body: String, buttons: Array, sub: String = "", icon: String = "") -> void:
 	_sheet = kind
+	# What the last sheet was about; the one opening says what it's about, if anything.
+	_focus = {}
 	# A sheet opened from a talk (the war news) shows over it; closing it goes back.
 	if _talk != null and is_instance_valid(_talk):
 		_talk.visible = false
@@ -1106,6 +1325,9 @@ func _show_lord_header(lord: Dictionary) -> void:
 
 func _close_sheet() -> void:
 	_sheet = ""
+	if not _focus.is_empty():
+		_focus = {}
+		_chasing = true
 	if bottom_bar != null:
 		bottom_bar.visible = true
 	if sheet_panel.visible and not Style.closing(sheet_panel):
@@ -1147,6 +1369,7 @@ func _open_preview(id: String) -> void:
 	var danger: String = world.settlement_danger(id)
 	_show_sheet("preview", String(Data.settlement(id)["name"]), "",
 		[["Ride there", _on_travel.bind(id), true, "ride"], ["Close", _close_sheet]])
+	_focus_on("place", id)
 	if Style.illustrations_on():
 		var scene := SettlementVista.make(id, world, 200.0)
 		scene.name = "PreviewScene"
@@ -1226,6 +1449,7 @@ func _open_here() -> void:
 	elif feast_here:
 		body = "Your wedding feast is still going. Rejoin it any time before dawn; ride away and it ends."
 	_show_sheet("here", String(Data.settlement(id)["name"]), body, buttons, world.brief(id))
+	_focus_on("place", id)
 	var chips := []
 	var danger: String = world.settlement_danger(id)
 	if danger != "":
@@ -1246,6 +1470,7 @@ func _open_band(b) -> void:
 	var what := "Raiding %s" % Data.settlement(b.raid_village)["name"] if b.raiding and Data.SETTLEMENTS.has(b.raid_village) else "Near %s" % near
 	# The sub line says whose outlaws; the chips say how many and how quick.
 	_show_sheet("band", b.name, "", [["Ride at them", _on_ride_at.bind(b), true, "fight"], ["Close", _close_sheet]])
+	_focus_on("party", b.id)
 	var kind := "wako" if String(b.name).contains("Wako") else Data.culture_of(b.faction)
 	var pic := _sprite_picture("outlaws/" + kind if MapArt.has("outlaws/" + kind) else "bandits", Color("4a4038"), Data.culture_of(b.faction))
 	_sheet_header(pic, "bandits", b.name, "Outlaws of %s" % _realm_short(b.faction),
@@ -1261,6 +1486,7 @@ func _on_ride_at(b) -> void:
 		return
 	if world.travel(to) or world.here() == to:
 		_close_sheet()
+		_start_ride_camera(to)
 
 
 ## The settlement nearest a point on the map, by name.
@@ -1384,6 +1610,7 @@ func _open_lord(lp) -> void:
 	# The banner says the realm and the sub line the rank: the body is only the bearing.
 	var body := "%s: %s." % [bearing, Lords.BEARING_TEXT.get(bearing, "")] if bearing != "" else ""
 	_show_sheet("lord", lp.name, body, buttons)
+	_focus_on("party", lp.id)
 	var face := TextureRect.new()
 	face.texture = CaptainArt.texture(LordVoice.portrait_record(l))
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1414,6 +1641,7 @@ func _open_marshal_army(lp, army: Dictionary, rel: String) -> void:
 		buttons.append(["Attack", _on_attack_lord.bind(lp), true, "fight"])
 	buttons.append(["Close", _close_sheet])
 	_show_sheet("lord", "Marshal's army", "", buttons)
+	_focus_on("party", lp.id)
 	var members: Array = world.MarshalArmies.members(world, army)
 	var total := 0
 	for member in members:
@@ -1535,6 +1763,7 @@ func _on_attack_lord(lp) -> void:
 func _on_follow_lord(party_id: int) -> void:
 	world.following_party = party_id
 	_close_sheet()
+	_find_army()
 	var p = world.party(party_id)
 	_open_notice("You are now riding with %s." % (p.name if p != null else "the army"), "Riding with an army")
 
@@ -1745,31 +1974,16 @@ func _open_encounter() -> void:
 
 
 ## The road encounter lands: the camera eases to the two parties and steps in, so they
-## stand in the open map above the sheet, and the lord's face steps up. A drag or pinch
-## takes the camera back at once.
-const ENCOUNTER_FRAME := 0.45
+## stand in the open map above the sheet, and the lord's face steps up. A drag takes the
+## camera back at once.
 const ENCOUNTER_ZOOM := 1.3
-var _encounter_cam: Tween = null
 
 
 func _frame_encounter(b) -> void:
-	if Style.motion_reduced() or _view.size.x <= 0.0:
+	if _view.size.x <= 0.0:
 		return
-	var mine: Vector2 = world.party_pos(world.player())
-	var theirs: Vector2 = world.party_pos(b)
-	var to_scale := clampf(cam_scale * ENCOUNTER_ZOOM, _view.size.x / WIDEST_VIEW, _view.size.x / NARROWEST_VIEW)
-	# The sheet takes the lower part of the view; the parties sit in the open part above it.
-	var to_center := (mine + theirs) * 0.5 + Vector2(0.0, _view.size.y * 0.2 / to_scale)
-	var from_center := cam_center
-	var from_scale := cam_scale
-	if _encounter_cam != null and _encounter_cam.is_valid():
-		_encounter_cam.kill()
-	_encounter_cam = create_tween()
-	_encounter_cam.tween_method(func(k: float):
-		cam_center = from_center.lerp(to_center, k)
-		cam_scale = lerpf(from_scale, to_scale, k)
-		_clamp_camera()
-		_sync_layers(), 0.0, 1.0, ENCOUNTER_FRAME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_focus_on("pair", b.id)
+	_want_scale = cam_scale * ENCOUNTER_ZOOM
 	var header := sheet_panel.find_child("LordHeader", true, false) as Control
 	if header != null and header.visible:
 		header.modulate.a = 0.0
@@ -2395,6 +2609,7 @@ func _on_travel(id: String) -> void:
 		return
 	if world.travel(id):
 		_close_sheet()
+		_start_ride_camera(id)
 		GameState.save_game()
 
 
@@ -3088,9 +3303,6 @@ func _open_recommendation() -> void:
 
 func _focus_place(id: String) -> void:
 	_selected = id
-	cam_center = Data.pos(id)
-	_clamp_camera()
-	_sync_layers()
 	_open_preview(id)
 
 
@@ -3100,13 +3312,12 @@ func _focus_party(party_id: int) -> void:
 	if p == null:
 		_close_sheet()
 		return
-	cam_center = world.party_pos(p)
-	_clamp_camera()
-	_sync_layers()
 	if p.kind == WorldSim.BAND:
 		_open_band(p)
 	else:
 		_close_sheet()
+		_follow = false
+		_focus_on("point", world.party_pos(p))
 
 
 ## People & Letters, by name only: the unread count is the red badge on its card and on
@@ -4089,6 +4300,24 @@ func _sprite_px() -> float:
 	return clampf(round(cam_scale * SPRITE_PIXEL / 1.125 * 2.0) / 2.0, 1.5, 3.5)
 
 
+## Your army's pixel size: a step or two bigger than everyone else's, still in half steps.
+func _army_px() -> float:
+	return clampf(round(_sprite_px() * ARMY_SIZE * 2.0) / 2.0, 2.0, 5.0)
+
+
+## Where your army stands on the screen. In a town it stands beside the walls, facing them,
+## rather than lost inside them among the lords who are there.
+func _army_spot() -> Vector2:
+	var p = world.player()
+	var at := _to_screen(world.party_pos(p))
+	var here: String = world.here()
+	if here == "" or p.moving():
+		return at
+	var s := Data.settlement(here)
+	var town_w: float = MapArt.size("%s/%s" % [Data.culture_of(s["faction"]), s["type"]]).x * _sprite_px()
+	return _to_screen(Data.pos(here)) + Vector2(town_w * 0.5 + 9.0 * _army_px(), 3.0 * _sprite_px())
+
+
 ## Select map ambience and the company's movement loop from read-only campaign facts.
 func _refresh_travel_presentation() -> void:
 	_travel_context = TravelPresentation.context(world, GameState.army)
@@ -4191,7 +4420,6 @@ func _draw() -> void:
 		things.append({"y": world.party_pos(b).y + 0.25, "band": b})
 	for lp in world.visible_lord_parties():
 		things.append({"y": world.party_pos(lp).y + 0.25, "lord": lp})
-	things.append({"y": world.party_pos(world.player()).y + 0.5, "player": true})
 	things.sort_custom(func(a, b): return a["y"] < b["y"])
 	for t in things:
 		if t.has("settlement"):
@@ -4200,8 +4428,9 @@ func _draw() -> void:
 			_draw_party(t["band"], "bandits", Color.WHITE, px)
 		elif t.has("lord"):
 			_draw_party(t["lord"], "lord", Cultures.color(Data.culture_of(t["lord"].faction)), px)
-		else:
-			_draw_party(world.player(), "rider", Cultures.color(world.culture), px)
+	# Your army over everything else on the ground, and bigger: the one the eye finds first.
+	var in_town: bool = world.here() != "" and not world.player().moving()
+	_draw_party(world.player(), "rider", Cultures.color(world.culture), _army_px(), _army_spot(), -1.0 if in_town else 0.0)
 	_draw_sieges(px)
 	_draw_aftermath(px)
 	_draw_wedding(px)
@@ -4433,9 +4662,9 @@ func _draw_settlement(id: String, px: float) -> void:
 
 ## A party on the road: your rider under your banner, or a bandit band. Walks while it
 ## moves, facing the way it's going.
-func _draw_party(p, sprite: String, color: Color, px: float) -> void:
+func _draw_party(p, sprite: String, color: Color, px: float, spot := Vector2(INF, INF), face := 0.0) -> void:
 	var at: Vector2 = world.party_pos(p)
-	var base := _to_screen(at)
+	var base := _to_screen(at) if not spot.is_finite() else spot
 	var army: Dictionary = world.MarshalArmies.for_party(world, p.id)
 
 	# Calculate troop strength for scaling party presence
@@ -4480,6 +4709,8 @@ func _draw_party(p, sprite: String, color: Color, px: float) -> void:
 	var facing := 1.0
 	if p.moving() and Data.pos(p.next).x < at.x:
 		facing = -1.0
+	if face != 0.0:
+		facing = face
 	var frame := int(_clock * 6.0) % 2 if moving else 0
 	var mine := sprite == "rider"
 	# A marshal's host is drawn as one: the marshal under the realm's great standard, with
@@ -4495,7 +4726,11 @@ func _draw_party(p, sprite: String, color: Color, px: float) -> void:
 	draw_set_transform(base + Vector2(0, 2), 0.0, Vector2(1.0, 0.35))
 	draw_circle(Vector2.ZERO, 8.0 * px * strength_scale, Color(0, 0, 0, 0.28 * party_alpha))
 	if mine:
-		draw_arc(Vector2.ZERO, 9.5 * px * strength_scale, 0.0, TAU, 32, Style.BRASS, 2.5 / 0.35)
+		draw_arc(Vector2.ZERO, 9.5 * px * strength_scale, 0.0, TAU, 32, Style.BRASS, 3.0 / 0.35)
+		if not Style.motion_reduced():
+			# A ring of brass breathing out from under your army, every second and a half.
+			var pulse := fmod(_clock, 1.5) / 1.5
+			draw_arc(Vector2.ZERO, (10.0 + pulse * 9.0) * px, 0.0, TAU, 40, Color(Style.BRASS, 0.85 * (1.0 - pulse)), 2.5 / 0.35)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Marshal army rings or bandit diamond
@@ -4670,6 +4905,7 @@ func _draw_labels() -> void:
 			labels.draw_circle(c, 14.0 * px * 0.5, Color(LAMP, 0.14 * night))
 	_draw_route()
 	_taken.clear()
+	_draw_army_marker()
 	for id in Data.SETTLEMENTS:
 		var s := Data.settlement(id)
 		var size := Style.SMALL + 2 if s["type"] != Data.VILLAGE else Style.SMALL
@@ -4756,6 +4992,7 @@ func _draw_labels() -> void:
 					_icon_plate(Vector2(placed.get_center().x, placed.end.y + 2.0), [{"icon": "ride"}, {"icon": "crown"}],
 						Color("f3b0a0"), Style.ENEMY, false)
 	_label_household(px)
+	_draw_army_pointer()
 
 
 ## A lord standing in a settlement, not on the road and not marching with a host: one of
@@ -4829,6 +5066,84 @@ func _name_plate(at: Vector2, text: String, base_size: int, color: Color, edge: 
 		var chip := Rect2(Vector2(rect.end.x - chip_w - 4.0, rect.position.y + 3.0), Vector2(chip_w, rect.size.y - 6.0))
 		labels.draw_style_box(Style.box(mark[1], Color(0, 0, 0, 0), 0, int(chip.size.y * 0.5)), chip)
 		labels.draw_string(font, chip.position + Vector2(7.0, chip.size.y * 0.5 + chip_size * 0.36), chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip_size, Color("14161f"))
+
+
+## Over your army, a brass marker in your colours that keeps its size at any zoom: the
+## plates of lords and bands step out of its way.
+const MARKER_RADIUS := 21.0
+
+
+func _draw_army_marker() -> void:
+	var at := _army_spot()
+	if not _view.grow(40.0).has_point(at):
+		return
+	var bob := 0.0 if Style.motion_reduced() else 2.5 * sin(_clock * 2.6)
+	var tip := at + Vector2(0.0, -_army_height() - 8.0 + bob)
+	var c := tip + Vector2(0.0, -MARKER_RADIUS - 12.0)
+	_draw_badge(labels, c, MARKER_RADIUS, tip)
+	_taken.append(Rect2(c - Vector2(MARKER_RADIUS + 4.0, MARKER_RADIUS + 4.0), Vector2(MARKER_RADIUS * 2.0 + 8.0, tip.y - c.y + MARKER_RADIUS + 8.0)))
+
+
+## How far your army's sprite reaches above where it stands, at its size on the screen.
+func _army_height() -> float:
+	var sprite := "mounted/" + String(world.culture)
+	if not MapArt.has(sprite):
+		sprite = "rider"
+	if not MapArt.has(sprite):
+		return 24.0 * _army_px()
+	return MapArt.pivot(sprite).y * _army_px()
+
+
+## The badge your army is known by on the map: a brass disc with the company's mark on your
+## people's colour, and a point (to `tip`) where it is.
+func _draw_badge(ci: CanvasItem, c: Vector2, r: float, tip: Vector2) -> void:
+	var ink := Color("2a1f0c")
+	var dir := (tip - c).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	var base := c + dir * (r * 0.55)
+	ci.draw_colored_polygon(PackedVector2Array([base + side * (r * 0.78), base - side * (r * 0.78), tip]), ink)
+	ci.draw_colored_polygon(PackedVector2Array([base + side * (r * 0.6), base - side * (r * 0.6), tip - dir * 5.0]), Style.BRASS)
+	ci.draw_circle(c, r + 3.0, ink)
+	ci.draw_circle(c, r, Style.BRASS)
+	ci.draw_circle(c, r * 0.78, Cultures.color(world.culture).darkened(0.15))
+	var mark := Widgets.icon("company")
+	if mark != null:
+		var m := r * 1.15
+		ci.draw_texture_rect(mark, Rect2(c - Vector2(m, m) * 0.5, Vector2(m, m)), false)
+
+
+## Your army out of sight (ridden off, or under a sheet): the badge at the edge of the open
+## map, pointing the way, with its name. Tap it to go back.
+func _draw_army_pointer() -> void:
+	_pointer_at = Vector2(INF, INF)
+	if _sheet == "talk":
+		return
+	var open := _open_rect()
+	var at := _army_spot()
+	if open.grow(-18.0).has_point(at):
+		return
+	# Kept clear of the Find button, which sits in the open map's bottom-right corner.
+	var inner := open.grow(-46.0)
+	if find_button != null and find_button.visible:
+		inner.size.y = maxf(find_button.get_global_rect().position.y - 40.0 - inner.position.y, 60.0)
+	var center := inner.get_center()
+	var dir := (at - center).normalized()
+	var reach := INF
+	if absf(dir.x) > 0.001:
+		reach = minf(reach, inner.size.x * 0.5 / absf(dir.x))
+	if absf(dir.y) > 0.001:
+		reach = minf(reach, inner.size.y * 0.5 / absf(dir.y))
+	var c := center + dir * reach
+	_pointer_at = c
+	_draw_badge(labels, c, 24.0, c + dir * 42.0)
+	var size := Style.text_size(Style.SMALL)
+	var words := "Your army"
+	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var plate := Rect2(c - dir * 50.0 - Vector2(w * 0.5 + 8.0, size * 0.5 + 4.0), Vector2(w + 16.0, size + 8.0))
+	plate.position.x = clampf(plate.position.x, open.position.x + 4.0, open.end.x - plate.size.x - 4.0)
+	plate.position.y = clampf(plate.position.y, open.position.y + 4.0, inner.end.y + 30.0 - plate.size.y)
+	labels.draw_style_box(Style.box(Color(0.09, 0.075, 0.06, 0.84), Style.BRASS, 2, 8), plate)
+	labels.draw_string(font, plate.position + Vector2(8.0, size * 0.92 + 3.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Style.TEXT)
 
 
 ## A plate kept whole on the screen: one for a place or party by the edge slides in rather
