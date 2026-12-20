@@ -16,7 +16,7 @@ fps=10
 SHOTS=(
 	"01_battle:store_battle:14:12"
 	"02_river:store_river:16:10"
-	"03_map:map_ride:8:6"
+	"03_map:map_ride:8:2"
 	"04_lords:talk_ravensford:10:8"
 	"05_town:town_highcliff:7:5.5"
 	"06_victory:battle_result:100:96"

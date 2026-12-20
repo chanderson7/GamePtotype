@@ -39,6 +39,9 @@ const SHOTS := {
 	"map_fly": {"kind": "map", "culture": "vardish", "hour": 5.5, "speed": 2.0, "wait": true,
 		"cam": {"from": Vector2(260, 330), "to": Vector2(640, 760), "scale_from": 2.2, "scale_to": 1.5, "time": 14.0}},
 	"map_ride": {"kind": "map", "culture": "kharzani", "hour": 16.0, "to": "zeyra", "hud": true},
+	# The map camera at work, for the website: a place tapped comes up above its sheet, the
+	# ride steps out to show the road, follows your army along it, and steps back in on arriving.
+	"store_map": {"kind": "map_demo", "culture": "vardish", "hour": 9.5, "to": "zeyra", "speed": 2.0},
 	"map_isles": {"kind": "map", "culture": "ryumon", "hour": 18.5, "speed": 2.0, "wait": true,
 		"cam": {"from": Vector2(880, 250), "to": Vector2(850, 560), "scale_from": 2.6, "scale_to": 2.2, "time": 12.0}},
 	"talk_ravensford": {"kind": "talk", "culture": "vardish", "place": "ravensford", "realm": "vardmark", "hour": 10.0,
@@ -174,6 +177,16 @@ func _run() -> void:
 				cam.screen = map
 				cam.setup(cfg["cam"], bool(cfg.get("hud", false)))
 				map.add_child(cam)
+		"map_demo":
+			_campaign()
+			await _open("world_map.tscn")
+			var map = current_scene
+			map.speed = float(cfg.get("speed", 1.0))
+			map._close_sheet()
+			await create_timer(1.2).timeout
+			map._open_preview(String(cfg["to"]))
+			await create_timer(1.8).timeout
+			map._on_travel(String(cfg["to"]))
 		"talk":
 			_campaign()
 			var p = gs.world.player()
