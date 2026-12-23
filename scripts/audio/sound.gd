@@ -234,6 +234,11 @@ func play_music(name: String) -> void:
 	_fade(old, SILENT_DB, FADE, true)
 
 
+## The piece playing now, as play_music named it ("" when none has been asked for).
+func current_music() -> String:
+	return "" if _track == "battle" or _track.begins_with("stinger:") else _track
+
+
 ## The battle begins: while you deploy, the realm's drone and heartbeat drum. `realm` is
 ## whose music it is (the enemy's people), or "siege" for an assault on walls.
 func play_battle(realm: String = "vardish") -> void:

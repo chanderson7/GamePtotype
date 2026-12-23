@@ -28,6 +28,7 @@ const BattleSite = preload("res://scripts/battle/battle_site.gd")
 const FieldArt = preload("res://scripts/battle/field_art.gd")
 const SiegeTown = preload("res://scripts/battle/siege_town.gd")
 const Sandbox = preload("res://scripts/menu/sandbox.gd")
+const PeopleSheet = preload("res://scripts/menu/people_sheet.gd")
 const Terrain = preload("res://scripts/battle/terrain.gd")
 const WorldData = preload("res://scripts/world/world_data.gd")
 const CaptainArt = preload("res://scripts/ui/captain_art.gd")
@@ -573,9 +574,17 @@ var _pending_result := {}
 ## A test battle from Settings: twelve companies a side, the computer commanding both, the
 ## readout on; it never touches the campaign.
 var _test := false
+## A test or sandbox battle's own companies, which aren't the campaign's army.
+var _own_squads: Array = []
 ## A battle made in the sandbox (scripts/menu/sandbox.gd): both sides stand where they were
 ## dropped, it starts at once, and its result goes nowhere.
 var _sandbox := false
+## A paid people's trial battle, from its sheet (people_sheet.gd): a sandbox battle fought
+## as that people, under their banner, to their music. The people, and the page to go back to.
+var _trial := ""
+var _trial_back := ""
+## Whose troops the player's side are: the campaign's people, or the people being tried.
+var _my_culture := Cultures.VARDISH
 ## Whether the renderer is timing each frame for the readout.
 var _measuring := false
 ## A battle the phone closed mid-fight, being fought again to where it was (see
@@ -713,6 +722,9 @@ func _ready() -> void:
 	sim = Sim.new()
 	# A fight the map set up (bandits on the road), or one made up on the spot.
 	var pending: Dictionary = GameState.pending_battle
+	_trial = String(pending.get("trial", ""))
+	_trial_back = String(pending.get("trial_back", "res://scenes/title.tscn"))
+	_my_culture = _trial if _trial != "" else GameState.culture
 	var site = pending.get("site")
 	if site == null:
 		var pos: Vector2 = GameState.world.party_pos(GameState.world.player()) if GameState.world != null else Vector2.ZERO
@@ -728,6 +740,8 @@ func _ready() -> void:
 		if _sandbox and pending.has("pace"):
 			_battle_pace = clampf(float(pending["pace"]), 0.1, 2.0)
 		var player_host: Array = (pending["army"] as Array).duplicate(true) if _test or _sandbox else GameState.army.duplicate(true)
+		if _test or _sandbox:
+			_own_squads = (pending["army"] as Array).duplicate(true)
 		var has_allies := false
 		if pending.has("allies") and not pending["allies"].is_empty():
 			player_host.append_array(pending["allies"])
@@ -757,7 +771,7 @@ func _ready() -> void:
 		sim.ai[Sim.ENEMY] = Commander.new(Sim.ENEMY, String(pending.get("temperament", "")))
 	_cut_off = _no_way_out(pending)
 	# Bandits fight in their own realm; a battle off the map is fought in yours.
-	_biome = _enemy_culture if not pending.is_empty() else GameState.culture
+	_biome = _enemy_culture if not pending.is_empty() else _my_culture
 	_castle_culture = _enemy_culture
 	var siege_at := String(pending.get("siege_target", ""))
 	if siege_at != "" and WorldData.SETTLEMENTS.has(siege_at):
@@ -773,10 +787,11 @@ func _ready() -> void:
 	_enemy_realm = String(pending.get("enemy_faction", "bandits")) if bool(pending.get("is_lord", false)) else "bandits"
 	if not Heraldry.REALM_SIZES.has(_enemy_realm):
 		_enemy_realm = "bandits"
-	_my_realm = Heraldry.realm_of_culture(GameState.culture)
-	if GameState.is_crowned():
+	_my_realm = Heraldry.realm_of_culture(_my_culture)
+	# A trial flies the tried people's banner, whatever the campaign holds.
+	if _trial == "" and GameState.is_crowned():
 		_my_realm = WorldData.CROWN
-	elif not GameState.contract.is_empty() and Heraldry.REALM_SIZES.has(String(GameState.contract.get("realm", ""))):
+	elif _trial == "" and not GameState.contract.is_empty() and Heraldry.REALM_SIZES.has(String(GameState.contract.get("realm", ""))):
 		_my_realm = String(GameState.contract["realm"])
 	if sim.siege_defender == Sim.PLAYER and GameState.world != null and siege_at != "":
 		_my_realm = String(GameState.world.owner_of(siege_at))
@@ -787,16 +802,19 @@ func _ready() -> void:
 		layer.queue_redraw()
 	# Words on the order bar while the orders are new (the objective is in its chip under
 	# the top bar, for every kind of battle).
-	_order_words = GameState.battles < ORDER_WORD_BATTLES or Sound.battle_hints
+	_order_words = GameState.battles < ORDER_WORD_BATTLES or Sound.battle_hints or _trial != ""
 	# The enemy's people set the music; an assault on walls has its own.
-	Sound.play_battle("siege" if sim.objective == Sim.OBJECTIVE_SIEGE else _enemy_culture)
+	Sound.play_battle("siege" if sim.objective == Sim.OBJECTIVE_SIEGE else String(pending.get("music", _enemy_culture)))
 	# A river runs through a ford; birds sing in a wood.
 	Sound.set_loop(AMBIENCE.get(_terrain_site_type, ""))
 	# The enemy lines up first, so you can see what you're facing while you deploy.
-	if _sandbox:
+	if _sandbox and _trial == "":
 		_sandbox_deploy(pending)
 	else:
 		sim.ai[Sim.ENEMY].deploy(sim)
+	# A trial starts at once, its companies already in line.
+	if _trial != "":
+		sim.auto_deploy(Sim.PLAYER)
 	if sim.allied_ai != null:
 		sim.allied_ai.deploy(sim)
 	if sim.caught_on_march(Sim.PLAYER):
@@ -1821,7 +1839,7 @@ func _draw_falling() -> void:
 		var p: Vector2 = c["pos"]
 		var end := fposmod(p.x * 12.9898 + p.y * 78.233, TAU)
 		var type := String(c.get("type", Troops.INFANTRY))
-		var culture := GameState.culture if int(c["team"]) == Sim.PLAYER else _enemy_culture
+		var culture := _my_culture if int(c["team"]) == Sim.PLAYER else _enemy_culture
 		# A man cut down running goes down as he ran, his weapon already thrown away
 		# (RUN's frames); one who fell fighting, in his strike and with it in hand.
 		var routed := bool(c.get("routed", false))
@@ -2926,7 +2944,7 @@ func _name(type: String, team: int = Sim.PLAYER, roster_id: int = -1) -> String:
 	var record := _squad_record(roster_id)
 	if record.is_empty():
 		record = {"type": type}
-	return Units.troop_name(record, GameState.culture)
+	return Units.troop_name(record, _my_culture)
 
 
 func _card_story(e: Dictionary) -> String:
@@ -2955,7 +2973,9 @@ func _bond_text(c: Dictionary) -> String:
 
 
 func _squad_record(roster_id: int) -> Dictionary:
-	for s in GameState.army:
+	# A sandbox battle's companies (a trial's, the test battle's) are its own, not the
+	# campaign's: named by what they are, horse archers and not Faris.
+	for s in (_own_squads if _sandbox or _test else GameState.army):
 		if int(s["id"]) == roster_id:
 			return s
 	return {}
@@ -3170,7 +3190,7 @@ func _tally(tally: Dictionary, kind: String, pos: Vector2) -> void:
 
 ## A side's call (its realm's horn, shawm or conch): "start", "charge" or "retreat".
 func _call(which: String, team: int) -> void:
-	var culture := String(GameState.culture) if team == Sim.PLAYER else _enemy_culture
+	var culture := _my_culture if team == Sim.PLAYER else _enemy_culture
 	if not ["vardish", "kharzani", "ryumon"].has(culture):
 		culture = "vardish"
 	Sound.play("call_%s_%s" % [which, culture], 0.0, 0.0, 4.0)
@@ -4433,7 +4453,7 @@ func _result_company(squad: Dictionary, captain: Dictionary, note: String, harde
 		var rec := _squad_record(int(squad.get("id", -1)))
 		if not rec.is_empty():
 			var sprite := TextureRect.new()
-			sprite.texture = Art.icon(String(rec.get("type", Troops.INFANTRY)), Sim.PLAYER, String(rec.get("culture", GameState.culture)))
+			sprite.texture = Art.icon(String(rec.get("type", Troops.INFANTRY)), Sim.PLAYER, String(rec.get("culture", _my_culture)))
 			sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -4655,7 +4675,7 @@ func _draw_field_vignette(c: Control, won: bool) -> void:
 		var team := Sim.PLAYER if rng.randf() < (0.35 if won else 0.65) else Sim.ENEMY
 		var s := Art.pixel_size("corpse") * 1.3
 		c.draw_set_transform(at, rng.randf() * TAU, Vector2(s, s))
-		c.draw_texture(Art.frame("corpse", team, 0, GameState.culture if team == Sim.PLAYER else _enemy_culture), -Art.pivot("corpse"), Color(1, 1, 1, 0.85))
+		c.draw_texture(Art.frame("corpse", team, 0, _my_culture if team == Sim.PLAYER else _enemy_culture), -Art.pivot("corpse"), Color(1, 1, 1, 0.85))
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# The winners' banner up and the losers' in the mud: each side's realm banner, as the
 	# map and the siege's picture show them (a band's own rag for bandits).
@@ -5729,7 +5749,7 @@ func _draw_chip(i: int) -> void:
 	var c = rec.get("captain")
 	var face: Texture2D = CaptainArt.texture(c, "", true) if typeof(c) == TYPE_DICTIONARY else null
 	# Deploying, the card shows the troop itself; in battle, the flag its standard flies.
-	var troop: Texture2D = Art.icon(String(e["type"]), Sim.PLAYER, String(rec.get("culture", GameState.culture))) if not battle else null
+	var troop: Texture2D = Art.icon(String(e["type"]), Sim.PLAYER, String(rec.get("culture", _my_culture))) if not battle else null
 	var mark := Rect2(36, 8, 28, 28) if face != null else Rect2(6, 4, 34, 34)
 	if face != null:
 		b.draw_texture_rect(face, Rect2(5, 3, 30, 40), false, Color(1, 1, 1, dim))
@@ -6015,6 +6035,9 @@ func _sandbox_deploy(pending: Dictionary) -> void:
 
 ## The end of a sandbox battle: who won and what it cost, and the ways on from here.
 func _show_sandbox_result() -> void:
+	if _trial != "":
+		_show_trial_result()
+		return
 	paused = false
 	pause_panel.visible = false
 	var panel := _centered_panel(pause_panel.get_parent() as Control)
@@ -6049,10 +6072,50 @@ func _show_sandbox_result() -> void:
 	panel.visible = true
 
 
-## Out of a sandbox battle: back to its setup at `step`, or Home (-1).
+## The end of a trial battle: who won, and back to the people's sheet (or again).
+func _show_trial_result() -> void:
+	paused = false
+	pause_panel.visible = false
+	var panel := _centered_panel(pause_panel.get_parent() as Control)
+	panel.name = "TrialResult"
+	panel.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 40.0), 0)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	panel.add_child(v)
+	var won: bool = sim.winner == Sim.PLAYER
+	var title := Style.label("Victory" if won else "Defeat", 44, Style.BRASS if won else Style.ENEMY_LIGHT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var mine: Dictionary = sim.result_for(Sim.PLAYER)
+	var theirs: Dictionary = sim.result_for(Sim.ENEMY)
+	var people := String(Cultures.info(_trial)["people"])
+	var body := Style.label("You lost %d of %d men. They lost %d of %d.\nA campaign as the %s begins at their capital, with their troops." % [
+		int(mine["lost"]), sim.start_men(Sim.PLAYER), int(theirs["lost"]), sim.start_men(Sim.ENEMY), people], Style.BODY)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(body)
+	var back := _button("Back to the %s" % people, Vector2(0, Style.TOUCH), _leave_sandbox.bind(1))
+	back.name = "BackToSheet"
+	Style.make_primary(back)
+	v.add_child(back)
+	var again := _button("Fight again", Vector2(0, Style.TOUCH), func():
+		_left_battle = true
+		PeopleSheet.try_battle(_trial, _trial_back))
+	again.name = "FightAgain"
+	v.add_child(again)
+	panel.visible = true
+
+
+## Out of a sandbox battle: back to its setup at `step`, or Home (-1). Out of a trial, back
+## to the page it was tried from, with the people's sheet open again.
 func _leave_sandbox(step: int) -> void:
 	_left_battle = true
 	GameState.pending_battle = {}
+	if _trial != "":
+		PeopleSheet.reopen = _trial
+		Scenes.new_campaign_pick = _trial
+		Scenes.go(_trial_back)
+		return
 	if step < 0:
 		Scenes.go("res://scenes/title.tscn")
 		return
@@ -6828,7 +6891,7 @@ func _culture_of(sq) -> String:
 	if not _cultures.has(key):
 		var c := _enemy_culture
 		if sq.team == Sim.PLAYER:
-			c = String(_squad_record(sq.roster_id).get("culture", GameState.culture))
+			c = String(_squad_record(sq.roster_id).get("culture", _my_culture))
 		_cultures[key] = c
 	return _cultures[key]
 

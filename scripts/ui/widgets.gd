@@ -34,6 +34,8 @@ const ICONS := {
 }
 
 static var _icons: Dictionary = {}
+## How much of the screen a sheet with a footer may fill.
+const SHEET_WITH_FOOTER := 0.94
 
 
 ## One of the game's small icons, loaded from its SVG (directly, if the editor's import
@@ -1046,16 +1048,38 @@ static func sheet(host: Control, title: String, sheet_name: String = "Sheet", on
 	col.add_theme_constant_override("separation", 12)
 	scroll.add_child(col)
 	col.set_meta("close", close)
-	# Grow with the content up to three quarters of the screen, then scroll.
+	# Grow with the content up to three quarters of the screen, then scroll. A sheet with
+	# a footer (sheet_footer) may stand taller: all of it but a strip of the page above.
 	# The host is held weakly: a closing sheet can outlive a page that's been left.
 	var host_ref: WeakRef = weakref(host)
-	col.resized.connect(func():
+	var fit_scroll := func():
 		var h := host_ref.get_ref() as Control
 		if h != null and is_instance_valid(scroll) and h.is_inside_tree():
-			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, h.get_viewport_rect().size.y * 0.72))
+			var tall := h.get_viewport_rect().size.y
+			var room := tall * 0.72
+			var foot := outer.get_node_or_null("SheetFooter") as Control
+			if foot != null:
+				var rest := outer.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+				room = tall * SHEET_WITH_FOOTER - rest - sb.content_margin_top - sb.content_margin_bottom
+			scroll.custom_minimum_size.y = minf(col.get_combined_minimum_size().y, maxf(room, tall * 0.3))
+	col.set_meta("fit_scroll", fit_scroll)
+	col.resized.connect(fit_scroll)
 	if host.is_inside_tree():
 		Style.ease_in(panel)
 	return col
+
+
+## A strip under a sheet's body (from sheet()) that stays in view while the body scrolls:
+## what the sheet is for, such as a price, always in reach.
+static func sheet_footer(col: VBoxContainer) -> VBoxContainer:
+	var outer := col.get_parent().get_parent() as VBoxContainer
+	var foot := VBoxContainer.new()
+	foot.name = "SheetFooter"
+	foot.add_theme_constant_override("separation", 4)
+	outer.add_child(foot)
+	if col.has_meta("fit_scroll"):
+		foot.resized.connect(col.get_meta("fit_scroll"))
+	return foot
 
 
 ## Take a sheet's shade off the page at once (so the page, and anything that looks for

@@ -55,6 +55,12 @@ var failures := 0
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
+	# Only the three starting armies against each other (part of --balance), in a few minutes.
+	if args.has("--starting"):
+		_check_starting_armies()
+		print("FAILURES: %d" % failures)
+		quit(1 if failures > 0 else 0)
+		return
 	if args.has("--world"):
 		print("World:")
 		_check_map()
@@ -2584,6 +2590,7 @@ func _check_balance() -> void:
 	print("Terrain fairness (mirrored maps, AI vs AI, %d seeds per type, each fought both ways round):" % FAIRNESS_SEEDS)
 	_check_terrain_fairness()
 	_check_cultures_balance()
+	_check_starting_armies()
 
 
 ## Good ground is worth fighting for: a stronger army pressing Advance all wins most fights
@@ -2692,6 +2699,39 @@ func _check_cultures_balance() -> void:
 		_expect(rate >= 0.35 and rate <= 0.65,
 			"%s army vs %s army is balanced (%.0f%% - %.0f%%)" % [
 				Cultures.info(cult_a)["people"], Cultures.info(cult_b)["people"], rate * 100.0, (1.0 - rate) * 100.0])
+
+
+## The armies a campaign begins with: recruits and one signature squad each (Units.starting).
+## Fought against each other they are even, so no people starts stronger.
+func _check_starting_armies() -> void:
+	print("Starting armies, each people against each (24 seeds, both ways round):")
+	for pair in [[Cultures.VARDISH, Cultures.KHARZANI], [Cultures.KHARZANI, Cultures.RYUMON], [Cultures.RYUMON, Cultures.VARDISH]]:
+		var wins_a := 0
+		for s in range(1, 25):
+			for a_first in [true, false]:
+				var a := _starting_army(String(pair[0]), s)
+				var b := _starting_army(String(pair[1]), s + 1000)
+				var sim := _ai_battle(a if a_first else b, b if a_first else a, s)
+				if sim.winner == (Sim.PLAYER if a_first else Sim.ENEMY):
+					wins_a += 1
+				sim.dispose()
+		var rate := float(wins_a) / 48.0
+		print("  %s %.0f%% - %.0f%% %s" % [Cultures.info(pair[0])["people"], rate * 100.0, (1.0 - rate) * 100.0, Cultures.info(pair[1])["people"]])
+		_expect(rate >= 0.35 and rate <= 0.65, "a starting %s army against a starting %s army is even (%.0f%%)" % [
+			Cultures.info(pair[0])["people"], Cultures.info(pair[1])["people"], rate * 100.0])
+
+
+func _starting_army(cult: String, seed_value: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 7919
+	var out := []
+	for unit_id in Units.starting(cult):
+		var trained := Units.tier(unit_id) >= 2
+		var type := Units.role(unit_id)
+		out.append({"id": out.size() + 1, "type": type, "unit": unit_id, "culture": cult, "level": 2 if trained else 1,
+			"men": Units.full_size(unit_id), "xp": Troops.XP_PER_LEVEL if trained else 0,
+			"captain": Captains.make(rng, seed_value * 100 + out.size() + 1, type, [], cult)})
+	return out
 
 
 func _full_battle(seed_value: int) -> Dictionary:

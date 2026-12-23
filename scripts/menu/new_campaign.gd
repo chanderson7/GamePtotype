@@ -16,9 +16,9 @@ const PeopleSheet = preload("res://scripts/menu/people_sheet.gd")
 
 ## What each people does best, as icons with a word: the shape of their army.
 const STRENGTHS := {
-	"vardish": [["shieldwall", "Shield walls"], ["bow", "Crossbows"], ["ride", "Knights"]],
-	"kharzani": [["ride", "Horse archers"], ["volley", "Javelins"], ["speed", "Fast"]],
-	"ryumon": [["bow", "Longbows"], ["schiltron", "Spear blocks"], ["fight", "Samurai"]],
+	"vardish": [["ride", "Knights"], ["shieldwall", "Men-at-arms"], ["bow", "Crossbows"]],
+	"kharzani": [["ride", "Lancers"], ["bow", "Horse archers"], ["volley", "Javelins"]],
+	"ryumon": [["schiltron", "Naginata"], ["bow", "Samurai archers"], ["fight", "Ronin"]],
 }
 ## Room for the bottom bar under the page, above the safe area.
 const BAR_ROOM := 124.0
@@ -209,6 +209,8 @@ func _ready() -> void:
 	# A purchase or restore that lands while this screen is up (or a price that arrives).
 	Store.changed.connect(_refresh_cards)
 	Store.prices_changed.connect(_refresh_cards)
+	# Back from a people's trial battle: their sheet open again (their card is first).
+	PeopleSheet.reopen_on(self, _refresh_cards)
 
 
 ## The locks and buttons as the Store now stands.

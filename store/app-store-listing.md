@@ -53,7 +53,7 @@ The game reports its version as **1.0**: that is `application/config/version` in
 > Plays in portrait, one-handed. No account, no ads, and no internet needed to play. Your campaign saves as you go, and a battle interrupted by a call picks up where you left it.
 >
 > FREE, AND WHOLE AS THE VARDISH
-> The whole game is free as the Vardish: the full map, every lord, contracts, fiefs and the crown, with no ads, timers or energy. Two more peoples can be bought once and kept: the Kharzani of the desert cities and the Ryumon of the isles, each alone or both together for less. Each lets you begin a campaign at its own capital, with its own company, captains and banner. Nothing for sale makes a battle easier or buys silver, and every people's campaign plays the same world.
+> The whole game is free as the Vardish: the full map, every lord, contracts, fiefs and the crown, with no ads, timers or energy. Two more peoples can be bought once and kept: the Kharzani of the desert cities and the Ryumon of the isles, each alone or both together for less. Each lets you begin a campaign at its own capital, with its own company, captains and banner, and each can be tried first in a free battle. Nothing for sale makes a battle easier or buys silver, and every people's campaign plays the same world.
 
 **Keywords** (100 allowed, this one is 99; commas, no spaces). The name and subtitle are already searchable, so their words ("Vaskaria", "battles", "Three Realms") are left out. App Review doesn't allow other games' names here, so there are none.
 
@@ -95,7 +95,7 @@ Once the three products below are **Ready to Submit**, add all three here. A fir
 
 > Vaskaria is a single-player game that works offline, with no sign-in or account. The whole game is free as the Vardish. The two in-app purchases (non-consumable) let a player begin a new campaign as the Kharzani or the Ryumon; the bundle gives both.
 >
-> To find the purchases: on Home, scroll down to the Kharzani card (it has a lock and its price) and tap it. The big button then reads "Unlock the Kharzani", and tapping it opens the Kharzani's sheet, with Buy, Both peoples and Restore purchases. The Ryumon card works the same way. After a purchase, the button reads "Begin as the Kharzani". With a campaign under way, the same sheets open from Home › New campaign, where a locked people's button reads "Unlock the Kharzani · $3.99". Restore purchases is also in Settings, under Peoples.
+> To find the purchases: on Home, scroll down to the Kharzani card (it has a lock and its price) and tap it. The big button then reads "Unlock the Kharzani", and tapping it opens the Kharzani's sheet, with a free Try a battle, Buy, Both peoples and Restore purchases. The Ryumon card works the same way. After a purchase, the button reads "Begin as the Kharzani". With a campaign under way, the same sheets open from Home › New campaign, where a locked people's button reads "Unlock the Kharzani · $3.99". Restore purchases is also in Settings, under Peoples.
 >
 > To reach a battle quickly: on Home, tap "Begin as the Vardish", then "Lead the Vardish", then "Skip tutorial". On the map, ride at a bandit band near your town and, when it stops you, choose Fight. In the battle, tap Auto-place, then Fight. Settings › Credits & licences lists the engine's, the music's and the fonts' licences.
 
@@ -120,7 +120,7 @@ For each one:
 - **Family Sharing:** turn it on if you like. A family member then gets the people too, and the game needs nothing more for it. It can't be turned off again later.
 - **App Store localization (English (U.S.)):** the display name and description from the table.
 - **Review screenshot:** `store/iap/kharzani.jpg` for the Kharzani and for Both Peoples (its sheet shows both buttons), and `store/iap/ryumon.jpg` for the Ryumon. To take them again: `FPS=5 tools/trailer/record.sh iap_kharzani 4 store` (and `iap_ryumon`), then save the last frame in `/tmp/vaskaria-trailer/clips/iap_kharzani/` as JPEG.
-- **Review notes:** "Unlocks beginning a new campaign as this people. On Home, tap the people's card (it shows a lock and the price), then the Unlock button, to open its sheet with Buy and Restore purchases."
+- **Review notes:** "Unlocks beginning a new campaign as this people. On Home, tap the people's card (it shows a lock and the price), then the Unlock button, to open its sheet with Buy and Restore purchases. The sheet's Try a battle button fights a short battle as that people for free, without buying."
 
 The status should then read **Ready to Submit**. Until all three are created and the Paid Apps Agreement is active, the game still plays, and its Buy buttons say the App Store hasn't answered. In a TestFlight build, purchases go through Apple's sandbox, so nothing is charged.
 

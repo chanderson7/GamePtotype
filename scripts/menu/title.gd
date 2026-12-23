@@ -48,7 +48,11 @@ func _ready() -> void:
 		Sound.set_loop("camp")
 	else:
 		Sound.play_music("title")
+	# Back from a people's trial battle: that people picked, and their sheet open again.
+	if PeopleSheet.reopen != "":
+		_picked = PeopleSheet.reopen
 	_build()
+	PeopleSheet.reopen_on(self, _refresh_locks)
 	# A purchase or restore that lands while Home is up (or a price that arrives).
 	Store.changed.connect(_refresh_locks)
 	Store.prices_changed.connect(_refresh_locks)

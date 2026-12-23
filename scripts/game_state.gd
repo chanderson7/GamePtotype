@@ -280,21 +280,26 @@ func new_army() -> void:
 	_next_captain = 1
 	renown = 0
 	_paid_day = 0
-	for type in [Troops.INFANTRY, Troops.INFANTRY, Troops.SPEARMEN, Troops.ARCHERS, Troops.CAVALRY]:
-		army.append(_new_squad(type))
+	# Recruits of each role, and one squad of the people's own, trained already.
+	for unit_id in Units.starting(culture):
+		army.append(_new_squad(Units.role(unit_id), "", unit_id))
 	silver = Economy.START_SILVER
 	food = Economy.START_FOOD_DAYS * total_men()
 	save_game()
 
 
 ## A full squad of fresh recruits raised among `squad_culture` (yours by default), with
-## a captain of that culture.
-func _new_squad(type: String, squad_culture: String = "") -> Dictionary:
+## a captain of that culture. Given a tier 2 `unit_id`, the squad comes already trained
+## into it: level 2, with the experience that takes.
+func _new_squad(type: String, squad_culture: String = "", unit_id: String = "") -> Dictionary:
 	var c := squad_culture if squad_culture != "" else culture
 	var captain := _new_captain(type, c)
-	var unit_id := Units.recruit(c, type)
+	if not Units.has(unit_id) or Units.role(unit_id) != type:
+		unit_id = Units.recruit(c, type)
+	var trained := Units.tier(unit_id) >= 2
 	var full := Units.full_size(unit_id)
-	var squad := {"id": _next_id, "type": type, "unit": unit_id, "men": full, "wounded": 0, "xp": 0, "level": 1,
+	var squad := {"id": _next_id, "type": type, "unit": unit_id, "men": full, "wounded": 0,
+		"xp": Troops.XP_PER_LEVEL if trained else 0, "level": 2 if trained else 1,
 		"pending_branch": false, "culture": c, "name": Captains.company_name(captain, type), "captain": captain}
 	_next_id += 1
 	return squad

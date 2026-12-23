@@ -35,6 +35,12 @@ const SHOTS := {
 	"iap_kharzani": {"kind": "people_sheet", "culture": "kharzani"},
 	"iap_ryumon": {"kind": "people_sheet", "culture": "ryumon"},
 	"home_locks": {"kind": "people_sheet", "culture": "kharzani", "sheet": false},
+	# The battle a paid people's sheet offers to try (Products.TRIAL), fought as the game fights it.
+	# A first player's way: Advance all, and nothing else.
+	"trial_kharzani": {"kind": "trial", "culture": "kharzani", "taps": [[3.0, "Advance all"]]},
+	"trial_ryumon": {"kind": "trial", "culture": "ryumon", "taps": [[3.0, "Advance all"]]},
+	# The same, fought out at eight times speed, to its result.
+	"trial_ryumon_end": {"kind": "trial", "culture": "ryumon", "advance": true, "ff": 999.0},
 	"army": {"kind": "scene", "scene": "res://scenes/main_menu.tscn", "culture": "vardish"},
 	"map_fly": {"kind": "map", "culture": "vardish", "hour": 5.5, "speed": 2.0, "wait": true,
 		"cam": {"from": Vector2(260, 330), "to": Vector2(640, 760), "scale_from": 2.2, "scale_to": 1.5, "time": 14.0}},
@@ -154,6 +160,25 @@ func _run() -> void:
 			# Loaded now, not preloaded: it names the Store autoload, which a -s script can't see when compiled.
 			if bool(cfg.get("sheet", true)):
 				load("res://scripts/menu/people_sheet.gd").open(current_scene, String(cfg["culture"]), func() -> void: pass)
+		"trial":
+			gs.world = null
+			load("res://scripts/menu/people_sheet.gd").try_battle(String(cfg["culture"]), "res://scenes/title.tscn")
+			if bool(cfg.get("advance", false)) or cfg.has("ff"):
+				# try_battle has gone there itself (_open would go again): wait for it.
+				for i in 240:
+					await process_frame
+					if current_scene != null and current_scene.scene_file_path.ends_with("battle.tscn") and current_scene.is_node_ready():
+						break
+				await process_frame
+				var screen = current_scene
+				if bool(cfg.get("advance", false)):
+					screen._on_advance()
+				if cfg.has("ff"):
+					var ff := float(cfg["ff"])
+					var hurry := func():
+						if is_instance_valid(screen) and screen.sim != null:
+							screen.speed = 8.0 if screen.sim.winner == -1 and screen.sim.time < ff else 1.0
+					process_frame.connect(hurry)
 		"home":
 			_campaign()
 			Opening.played = true

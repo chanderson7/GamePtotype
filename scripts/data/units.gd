@@ -300,6 +300,35 @@ const UNITS := {
 }
 
 
+## Each people's own troops: a campaign begins with one squad of them, already trained, in
+## place of that role's recruits, so a people fights like itself from the first day. One
+## tier 2 squad each, chosen so the three starting armies come out even when the computer
+## fights them against each other (tests/run_tests.gd, `--balance`). Horse archers and yumi
+## samurai were tried first: one squad of horse archers leaves a Kharzani start the weakest
+## by far, and yumi samurai one too strong against the Kharzani.
+const SIGNATURE := {
+	Cultures.VARDISH: "vardish_knights",
+	Cultures.KHARZANI: "kharzani_faris_lancers",
+	Cultures.RYUMON: "ryumon_naginata",
+}
+## The roles of a campaign's first squads, in order.
+const STARTING_ROLES := [Troops.INFANTRY, Troops.INFANTRY, Troops.SPEARMEN, Troops.ARCHERS, Troops.CAVALRY]
+
+
+## The unit of each squad a campaign as `cult` begins with: recruits of each role, the
+## people's signature squad in place of the first of its role.
+static func starting(cult: String) -> Array:
+	var sig := String(SIGNATURE.get(cult, ""))
+	var out := []
+	for r in STARTING_ROLES:
+		if sig != "" and role(sig) == r:
+			out.append(sig)
+			sig = ""
+		else:
+			out.append(recruit(cult, r))
+	return out
+
+
 ## Does the unit id exist?
 static func has(unit_id: String) -> bool:
 	return UNITS.has(unit_id)

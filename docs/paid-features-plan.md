@@ -45,9 +45,26 @@ All three are **non-consumable**. App Store product IDs allow only letters, digi
   - **Home and New campaign:** a locked people keeps its full-colour card with a brass lock
     chip and its price. Home's button reads "Unlock the Kharzani · $3.99", and New
     campaign's reads the same. Either one opens the people sheet.
-  - **The people sheet** (`scripts/menu/people_sheet.gd`): the capital's vista, what you
-    get, "Everything else is already yours…", Buy, Both peoples (only while neither is
-    owned), and Restore purchases.
+  - **The people sheet** (`scripts/menu/people_sheet.gd`): the capital, with the people's
+    theme playing over it ("Playing The Red Waste"); *Try a battle as the Kharzani*, free;
+    their line; *How they fight*, four of their own trained troops, each with a portrait
+    and what it does; *What you get* (their capital, their signature squad from the first
+    day, their captains and banner); "Everything else is already yours…"; and, pinned at
+    the foot while the rest scrolls, Buy and Both peoples (only while neither is owned)
+    side by side, and Restore purchases.
+  - **The trial battle** (`Products.TRIAL`): a sandbox battle of the people's troops against
+    a Vardish army, on their own ground, under their banner, to their battle music. It
+    starts with both lines formed, touches no campaign, and ends on *Back to the Kharzani*
+    (the page it was tried from, with the sheet open again) or *Fight again*. Each is sized
+    for a first battle: pressing Advance all and nothing else wins about four in five,
+    giving no orders mostly loses, and taking the charge braced then going in always wins.
+- **Signature squads** (`Units.SIGNATURE`): every people, the Vardish too, begins with one
+  squad of its own already trained (level 2) in place of that role's recruits: Vardish
+  knights, Kharzani Faris lancers, Ryumon naginata. They were picked so the three starting
+  armies come out even when the computer fights them against each other (the `--balance`
+  run checks it). Horse archers were the first choice for the Kharzani, but one squad of
+  them leaves a Kharzani start much the weakest, and yumi samurai made a Ryumon start too
+  strong against it.
   - **Settings › Peoples:** which peoples you can begin as, and Restore purchases.
 - **Not built from the plan:** the minor line under Home's Begin button (the bundle and
   Restore are on the sheet instead), and the one nudge in Khalun and Kurogane.

@@ -146,6 +146,35 @@ func _init() -> void:
 	var q: Dictionary = SB.pending(open)
 	check(q["objective"] == Sim.OBJECTIVE_ROUT and not q.has("siege_kind") and String(q["site"]["type"]) == "woods", "a field is fought as a field, on the ground chosen")
 
+	# A paid people's trial (people_sheet.gd): a sandbox battle fought as them, under their
+	# banner, to their music, with both lines formed; afterwards their sheet is back.
+	var PeopleSheet = load("res://scripts/menu/people_sheet.gd")
+	for c in ["kharzani", "ryumon"]:
+		had_campaign = gs.has_campaign()
+		var camp_culture: String = gs.culture
+		PeopleSheet.try_battle(c, "res://scenes/new_campaign.tscn")
+		await _arrive("battle.tscn")
+		screen = current_scene
+		check(screen._sandbox and screen._trial == c and screen._my_culture == c and screen.sim.phase == Sim.PHASE_BATTLE,
+			"the %s trial begins at once, fought as the %s" % [c, c])
+		check(screen.sim.reserves[Sim.PLAYER].is_empty() and screen.sim.reserves[Sim.ENEMY].is_empty(), "with every company of both sides in line")
+		check(screen._my_realm == ("kharzan" if c == "kharzani" else "ryumon") and screen._enemy_realm == "vardmark",
+			"under their banner, against the Vardmark's")
+		check(screen._biome == c and not screen._keeps_battle() and gs.battle_resume.is_empty(), "on their ground, and nothing is kept")
+		check(screen._order_words, "with the words on the orders, for a first battle")
+		screen.sim.winner = Sim.ENEMY
+		screen._show_result()
+		await process_frame
+		check(screen.find_child("TrialResult", true, false) != null and screen.find_child("BackToSheet", true, false) != null
+			and screen.find_child("FightAgain", true, false) != null, "the result: back to their sheet, or again")
+		(screen.find_child("BackToSheet", true, false) as Button).pressed.emit()
+		await _arrive("new_campaign.tscn")
+		await process_frame
+		var sheet = current_scene.get_node_or_null("PeopleSheet")
+		check(sheet != null and sheet.find_child("TryBattle", true, false) != null and gs.pending_battle.is_empty()
+			and gs.has_campaign() == had_campaign and gs.culture == camp_culture and current_scene.find_child("PickedPeople", true, false) != null,
+			"back on New campaign with the %s picked and their sheet open; no campaign made or changed" % c)
+
 	if FileAccess.file_exists(SB.SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SB.SAVE))
 	print("Sandbox failures: %d" % failures)

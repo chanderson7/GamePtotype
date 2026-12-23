@@ -5,6 +5,8 @@ extends SceneTree
 const Cultures = preload("res://scripts/data/cultures.gd")
 const Products = preload("res://scripts/data/products.gd")
 const SaveSlots = preload("res://scripts/save_slots.gd")
+const Units = preload("res://scripts/data/units.gd")
+const Troops = preload("res://scripts/data/troops.gd")
 var failures := 0
 var gs
 var store
@@ -43,7 +45,33 @@ func _run() -> void:
 	for p in Products.ORDER:
 		check(RegEx.create_from_string("^[A-Za-z0-9_.]+$").search(p) != null, "%s is a valid App Store product ID" % p)
 	for c in Products.PITCH:
-		check(not (Products.PITCH[c]["gets"] as Array).is_empty(), "the %s's sheet says what buying them gives" % c)
+		var pitch: Dictionary = Products.PITCH[c]
+		var troops: Array = pitch["troops"]
+		var own := 0
+		for t in troops:
+			if Units.has(String(t[0])) and Units.culture(String(t[0])) == c and Units.tier(String(t[0])) == 2 and String(t[1]) != "":
+				own += 1
+		check(troops.size() == 4 and own == 4, "the %s's sheet says how four of their own troops fight" % c)
+		check(String(troops[0][0]) == String(Units.SIGNATURE[c]), "led by the squad a %s campaign begins with" % c)
+		check(String(pitch["city"]) != "" and String(pitch["captains"]) != "", "and where they begin, and whose captains")
+		check(FileAccess.file_exists("res://assets/audio/music/%s.ogg" % pitch["music"][0]) or ResourceLoader.exists(
+			"res://assets/audio/music/%s.ogg" % pitch["music"][0]), "their music is a piece the game has")
+		var trial: Dictionary = Products.TRIAL[c]
+		var sides_right := String(trial["line"]) != ""
+		for u in trial["mine"]:
+			sides_right = sides_right and Units.culture(String(u)) == c
+		for u in trial["enemy"]:
+			sides_right = sides_right and Units.culture(String(u)) == "vardish"
+		check(sides_right, "the %s's trial: their troops against Vardish ones" % c)
+
+	# Each people begins with one squad of its own, trained.
+	for c in Cultures.ORDER:
+		gs.new_campaign(c)
+		var trained: Array = gs.army.filter(func(sq): return int(sq["level"]) == 2)
+		check(gs.army.size() == 5 and trained.size() == 1 and String(trained[0]["unit"]) == String(Units.SIGNATURE[c])
+			and int(trained[0]["men"]) == Units.full_size(String(trained[0]["unit"])) and int(trained[0]["xp"]) == Troops.XP_PER_LEVEL
+			and not gs.can_train(trained[0]), "a %s campaign begins with five squads, one of them %s, trained" % [c, Units.display_name(String(Units.SIGNATURE[c]))])
+	gs.world = null
 
 	# Nothing owned.
 	check(store.backend_name() == "dev", "tests run on the dev store")
@@ -110,7 +138,38 @@ func _run() -> void:
 	var both: Button = sheet.find_child("BuyBoth", true, false)
 	check(buy.text == "Buy · $3.99" and both.visible and both.text == "Both peoples · $5.99"
 		and sheet.find_child("RestorePurchases", true, false) != null, "the sheet: Buy, Both peoples and Restore, with prices")
-	check(sheet.find_child("WhatYouGet", true, false) != null and _has_text(sheet, "Khalun"), "and what beginning as them gives")
+	var foot = sheet.find_child("SheetFooter", true, false)
+	check(foot != null and foot.is_ancestor_of(buy) and not sheet.find_child("SheetScroll", true, false).is_ancestor_of(buy),
+		"pinned under the part that scrolls")
+	check(sheet.find_child("WhatYouGet", true, false) != null and _has_text(sheet, "Khalun")
+		and _has_text(sheet, "Faris lancers in your company from the first day"), "and what beginning as them gives")
+	var fight = sheet.find_child("HowTheyFight", true, false)
+	check(fight != null and fight.find_child("Troop_kharzani_horse_archers", true, false) != null
+		and _has_text(fight, "Horse archers"), "how their troops fight, horse archers among them")
+	var try_it: Button = sheet.find_child("TryBattle", true, false)
+	check(try_it != null and try_it.text == "Try a battle as the Kharzani" and _has_text(sheet, "Free · a minute or two"),
+		"a free battle to try them in")
+	check(root.get_node("Sound").current_music() == "kharzani" and _has_text(sheet, "The Red Waste"), "their music plays, and says so")
+	sheet.find_child("CloseSheet", true, false).pressed.emit()
+	await process_frame
+	check(root.get_node("Sound").current_music() == "title", "closed: Home's music again")
+	# A trial battle: a sandbox battle of theirs, and the sheet back on the page afterwards.
+	var PeopleSheet: GDScript = load("res://scripts/menu/people_sheet.gd")
+	var trial: Dictionary = PeopleSheet.call("trial_pending", "kharzani", "res://scenes/title.tscn")
+	var levels_right := true
+	for sq in trial["army"]:
+		levels_right = levels_right and int(sq["level"]) == (2 if Units.tier(String(sq["unit"])) == 2 else 1)
+	check(bool(trial["sandbox"]) and trial["trial"] == "kharzani" and trial["land"] == "kharzani" and trial["music"] == "kharzani"
+		and (trial["army"] as Array).size() == (Products.TRIAL["kharzani"]["mine"] as Array).size() and levels_right
+		and not trial.has("pace"), "the trial: their troops, trained, on their own ground, at a campaign battle's pace")
+	PeopleSheet.set("reopen", "kharzani")
+	await open("title")
+	sheet = current_scene.get_node_or_null("PeopleSheet")
+	check(sheet != null and _has_text(sheet, "The Kharzani") and PeopleSheet.get("reopen") == ""
+		and current_scene.find_child("People_kharzani", true, false).button_pressed, "back from the trial: Home with the Kharzani picked and their sheet open")
+	buy = sheet.find_child("BuyPeople", true, false)
+	card_k = current_scene.find_child("People_kharzani", true, false).get_parent()
+	begin = current_scene.find_child("BeginButton", true, false)
 	buy.pressed.emit()
 	check(buy.disabled and buy.text == "…", "Buy waits while the store answers")
 	await process_frame
